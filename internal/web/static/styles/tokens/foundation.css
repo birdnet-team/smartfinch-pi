@@ -1,0 +1,61 @@
+/* foundation.css — non-color tokens: type, shape, elevation, motion.
+   Type: the webfonts are declared in font-faces.css. The logo is always
+   Comfortaa. Headings and body text are chosen per browser in the settings
+   (F-82): the server renders data-heading-font / data-body-font on <html>
+   from the sf_heading_font / sf_body_font cookies (fontAttrs in ui.go),
+   static/app/fonts.js switches them live. Defaults: Fraunces headings,
+   Lexend body text; alternatives Comfortaa headings, and the device's own
+   face (Roboto on Android, Segoe UI on Windows, SF on Apple), Atkinson
+   Hyperlegible Next, Andika or Noto Sans for body text. */
+:root {
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  /* Body text, controls, labels. */
+  --font-sans: "Lexend", var(--font-system);
+  /* Logo ("Smartfinch Pi" in the app bar). Scripts a webfont lacks (CJK,
+     Arabic, …) fall back per character to the device's own face. */
+  --font-logo: "Comfortaa", var(--font-system);
+  /* Headings (h1–h3, page/panel titles). Fraunces covers Latin and
+     Vietnamese; Greek and Cyrillic headings fall back to the device's serif
+     face. */
+  --font-display: "Fraunces", Georgia, "Noto Serif", "Times New Roman", serif;
+  /* Times, percentages and counts (F-81): the device's own monospace face,
+     nothing to download. */
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "Roboto Mono", "DejaVu Sans Mono", monospace;
+
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* Small blur radii keep shadows cheap to paint on long lists. */
+  --elevation-1: 0 1px 2px var(--color-shadow-key), 0 1px 3px 1px var(--color-shadow-ambient);
+  --elevation-2: 0 1px 2px var(--color-shadow-key), 0 2px 6px 2px var(--color-shadow-ambient);
+  --elevation-3: 0 1px 3px var(--color-shadow-key), 0 6px 16px 4px var(--color-shadow-ambient);
+
+  --motion-fast: 120ms;
+  --motion: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --tap-target: 44px;
+  --app-bar-height: 60px;
+}
+
+/* Per-browser font choice (F-82); values outside these lists never reach
+   the page (the server and fonts.js both validate). */
+:root[data-heading-font="comfortaa"] {
+  --font-display: "Comfortaa", var(--font-system);
+}
+:root[data-body-font="system"] {
+  --font-sans: var(--font-system);
+}
+:root[data-body-font="atkinson"] {
+  --font-sans: "Atkinson Hyperlegible Next", var(--font-system);
+}
+:root[data-body-font="andika"] {
+  --font-sans: "Andika", var(--font-system);
+}
+:root[data-body-font="noto"] {
+  --font-sans: "Noto Sans", var(--font-system);
+}

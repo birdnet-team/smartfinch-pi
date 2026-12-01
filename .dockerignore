@@ -1,0 +1,8 @@
+.git
+.gocache
+.gopath
+.localrun
+data
+app-arm64
+app-armv7
+*.exe

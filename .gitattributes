@@ -1,0 +1,19 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Scripts that execute on the Pi must never carry CRLF ("\r" breaks sh/bash
+# and systemd unit names). Forced to LF regardless of Windows checkout.
+*.sh text eol=lf
+deploy/systemd/* text eol=lf
+deploy/birdnet/*.service text eol=lf
+
+# gofmt rejects CRLF; keep Go sources LF on Windows checkouts (core.autocrlf)
+# so `gofmt -l .` stays empty locally, as in CI.
+*.go text eol=lf
+deploy/image/* text eol=lf
+deploy/release/* text eol=lf
+deploy/avahi/* text eol=lf
+deploy/networkmanager/* text eol=lf
+
+# Webfonts are binary; never touch line endings.
+*.woff2 binary

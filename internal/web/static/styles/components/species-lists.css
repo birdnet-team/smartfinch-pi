@@ -1,0 +1,76 @@
+/* species-lists.css — the "Species lists" panel in settings → Analysis (F-26):
+   mode, species list, blocked species, suggestions, import, hidden
+   detections. The mode cards reuse .preset-option (auth.css). */
+
+.species-error:empty { display: none; }
+.species-error {
+  margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-sm);
+  color: var(--color-status-danger); background: var(--color-background-danger); font-size: 14px;
+}
+
+.species-mode { margin: 0; padding: 0; border: 0; min-width: 0; }
+.species-mode legend { margin: 0 0 10px; padding: 0; font-size: 15px; font-weight: 700; }
+.species-mode .preset-option:has(input:disabled) { cursor: default; opacity: 0.6; }
+.species-mode .field-hint[hidden] { display: none; }
+
+.species-section { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--color-border-subtle); }
+.species-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 6px; }
+.species-section-head h3 { margin: 0; font-family: var(--font-sans); font-size-adjust: none; font-size: 15px; font-weight: 700; }
+.species-section > .field-hint { margin: 0 0 8px; }
+
+.species-note { margin: 6px 0; font-size: 13px; color: var(--color-text-muted); }
+.species-note[hidden] { display: none; }
+
+.species-search { margin: 8px 0 4px; }
+.species-search > label { margin-top: 0; }
+.species-search > .field-hint { margin: 6px 0 0; }
+
+.species-results,
+.species-entries { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* One species: names on the left, badges and meta below them, the button
+   on the right; on a narrow screen the button wraps under the names. */
+.species-entry {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+  margin: 0; padding: 8px 12px; border-radius: var(--radius-sm);
+  background: var(--color-background-surface-strong); font-weight: 400;
+}
+label.species-entry { cursor: pointer; }
+label.species-entry input[type="checkbox"] { flex: none; margin: 0; }
+.species-entry-main { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; }
+.species-entry-main i { font-size: 13px; color: var(--color-text-muted); }
+.species-entry-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  flex-basis: 100%; order: 3; font-size: 13px; color: var(--color-text-muted);
+}
+.species-entry > button { flex: none; }
+.species-entry > .species-note { flex-basis: 100%; order: 4; margin: 0; }
+
+.species-badge {
+  display: inline-block; padding: 1px 10px; border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full); font-size: 12px; font-weight: 600; color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+.species-badge.warn { border-color: var(--color-border-warning); }
+.species-badge.danger { border-color: var(--color-status-danger); color: var(--color-status-danger); }
+
+.species-candidates,
+.species-import { margin-top: 14px; }
+.species-candidates > summary,
+.species-import > summary { min-height: 44px; padding: 12px 0; font-weight: 600; cursor: pointer; }
+.species-import textarea { width: 100%; font-family: var(--font-mono); font-size: 13px; }
+.species-import .field { margin-top: 10px; }
+.species-import .field > label { margin: 0; }
+.species-import-preview:empty { display: none; }
+.species-import-preview { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--color-background-surface-strong); }
+.species-import-preview p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.species-import-preview .form-actions { margin-top: 10px; }
+
+.species-section > a.btn-ghost { margin-top: 10px; }
+.species-section > a[hidden] { display: none; }
+
+.species-hidden { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--color-border-subtle); }
+.species-hidden[hidden] { display: none; }
+.species-hidden p { margin: 0 0 8px; }
+.species-lists > .form-msg:empty { display: none; }
+.species-lists > .species-note { margin-top: 18px; }

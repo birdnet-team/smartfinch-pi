@@ -1,0 +1,16 @@
+@import url("./themes/theme-light.css");
+@import url("./tokens/color-semantic.css");
+@import url("./tokens/color-component-aliases.css");
+@import url("./tokens/font-faces.css");
+@import url("./tokens/foundation.css");
+@import url("./components/app.css");
+@import url("./components/app-shell.css");
+@import url("./components/detection.css");
+@import url("./components/pages.css");
+@import url("./components/home.css");
+@import url("./components/auth.css");
+@import url("./components/dialog.css");
+@import url("./components/species-lists.css");
+@import url("./components/network.css");
+@import url("./components/setup.css");
+@import url("./components/location.css");

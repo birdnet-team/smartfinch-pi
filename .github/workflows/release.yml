@@ -1,0 +1,127 @@
+# Release (F-71): a version tag (v*) builds the release files and publishes
+# them as a GitHub release with SHA256SUMS. install.sh (the one-line
+# install), the SD image and the update from the UI (F-39) all download
+# from there. The update from the UI only sees stable releases (no hyphen). Tag from main after CI is green: git tag v0.1.0 && git push origin v0.1.0
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Test and package
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: go vet and test
+        run: |
+          go vet ./...
+          go test ./...
+
+      # The model is not in git: fetched from Zenodo, pinned by checksum.
+      - name: Fetch BirdNET model
+        run: sh deploy/release/fetch-model.sh "$RUNNER_TEMP/model"
+
+      - name: Package release
+        env:
+          SMARTFINCH_REPO: ${{ github.repository }}
+        run: sh deploy/release/package.sh "$GITHUB_REF_NAME" "$RUNNER_TEMP/model" dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  image:
+    name: SD image (arm64)
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+
+      # The image's arm64 userland runs in a chroot on the x86 runner.
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Install image tools
+        run: sudo apt-get update && sudo apt-get install -y fdisk e2fsprogs xz-utils
+
+      - name: Build image
+        run: |
+          mkdir -p image
+          sudo sh deploy/image/build-image.sh dist "$RUNNER_TEMP/smartfinch-$GITHUB_REF_NAME-arm64.img"
+          sudo chown "$(id -u):$(id -g)" "$RUNNER_TEMP/smartfinch-$GITHUB_REF_NAME-arm64.img"
+          xz -T0 -6 "$RUNNER_TEMP/smartfinch-$GITHUB_REF_NAME-arm64.img"
+          mv "$RUNNER_TEMP/smartfinch-$GITHUB_REF_NAME-arm64.img.xz" image/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: image/
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Publish release
+    needs: [package, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd dist
+          rm -f SHA256SUMS
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<EOF
+          **Install or update** on Raspberry Pi OS (Bookworm or newer), via SSH:
+
+          \`\`\`sh
+          curl -fsSL https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/install.sh | sudo sh
+          \`\`\`
+
+          **SD image:** flash \`smartfinch-$GITHUB_REF_NAME-arm64.img.xz\` with Raspberry Pi Imager (Pi Zero 2 W, 3, 4, 5). The first boot opens the Wi-Fi hotspot with the setup wizard.
+
+          Check downloads with \`sha256sum -c SHA256SUMS --ignore-missing\`.
+
+          The BirdNET model (birdnet-model-v2.4.tar.gz, also inside the image) is by the K. Lisa Yang Center for Conservation Bioacoustics and TU Chemnitz, licensed for non-commercial use only; see NOTICE.
+          EOF
+          # v1.2.0-rc1 and the like: not "latest", so the one-liner on
+          # releases/latest keeps installing the last stable version.
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Smartfinch Pi $GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --verify-tag $prerelease

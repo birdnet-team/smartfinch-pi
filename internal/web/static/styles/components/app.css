@@ -1,0 +1,276 @@
+/* app.css — base layer: reset, typography, form controls and the button
+   family. Page and component files build on these defaults. */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Components set their own display (flex buttons, chips); the hidden
+   attribute must still win. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+/* Headings get the display face (Comfortaa or Fraunces, F-82); row labels
+   and form subheads that are h3 only for document structure stay in the
+   body face (detection.css, pages.css). font-size-adjust evens out the
+   x-heights of the two faces, so a switch keeps the sizes' weight. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-size-adjust: 0.5;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-on-accent-soft);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* --- Form controls ------------------------------------------------------- */
+label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--color-text-primary);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  min-height: var(--tap-target);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  background-color: var(--color-background-surface);
+  transition: border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea {
+  width: 100%;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
+select:hover,
+textarea:hover {
+  border-color: var(--color-border-default);
+}
+
+/* Outlined field focus: a 2px accent edge instead of the generic ring. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+input[readonly],
+input:disabled,
+select:disabled {
+  background-color: var(--color-background-surface-subtle);
+  color: var(--color-text-muted);
+}
+
+/* Own chevron: the native arrow differs per browser and sits too close to
+   the rounded edge. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: var(--image-select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 22px;
+  cursor: pointer;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--color-accent);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 0 8px 0 0;
+}
+
+/* --- Buttons --------------------------------------------------------------
+   Pill-shaped like Material 3: filled (btn-primary, and every unclassed
+   button), tonal (btn-secondary), text (btn-ghost). Every button class sets
+   its own text color (ui_test.go). */
+button {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--radius-full);
+  padding: 10px 20px;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary:hover { background: var(--color-accent-strong); box-shadow: var(--elevation-1); }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-on-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--color-accent-soft-border);
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-secondary:hover { box-shadow: inset 0 0 0 1px var(--color-accent-soft-border), var(--elevation-1); }
+
+.btn-ghost {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-ghost:hover { background: var(--color-background-hover); }
+
+.danger-ghost { color: var(--color-status-danger); }
+.danger-ghost:hover { background: var(--color-background-danger); }
+
+/* Material 3 disabled look: neutral, low contrast, no shadow. */
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  background: var(--color-background-disabled);
+  color: var(--color-on-background-disabled);
+  box-shadow: none;
+}
+.btn-ghost:disabled {
+  background: transparent;
+  color: var(--color-on-background-disabled);
+}
+
+/* --- Messages and lists -------------------------------------------------- */
+.ok {
+  color: var(--color-status-success);
+  font-weight: 600;
+}
+
+.err {
+  color: var(--color-status-danger);
+  font-weight: 600;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 10px 0;
+}
+
+.list li:last-child {
+  border-bottom: 0;
+}
+
+/* Fewer moving parts for people who ask for it (and less work for slow
+   devices): animations collapse to their end state. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Text for screen readers only (e.g. the confidence word next to its bars). */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

@@ -1,0 +1,22 @@
+[Unit]
+Description=BirdNET TFLite analysis sidecar for Smartfinch
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/opt/smartfinch/birdnet/venv/bin/python3 /opt/smartfinch/birdnet/birdnet_server.py \
+    --model /opt/smartfinch/birdnet/model/audio-model-fp16.tflite \
+    --labels /opt/smartfinch/birdnet/model/labels/de.txt \
+    --meta-model /opt/smartfinch/birdnet/model/meta-model.tflite \
+    --host 127.0.0.1 --port 7667 --threads 3
+Restart=on-failure
+RestartSec=5
+# Keep inference below interactive work; protect the 512 MB Pi Zero 2 W from OOM.
+# The range model (~30 MB) is only loaded for species-list queries and
+# released after 60 s without one.
+Nice=10
+MemoryMax=280M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

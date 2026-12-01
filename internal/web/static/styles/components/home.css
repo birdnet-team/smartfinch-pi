@@ -1,0 +1,152 @@
+/* home.css — the overview (F-68): the station status on top, below it the
+   widgets of home-widgets.js in one flow: wide ones across the page,
+   compact ones side by side (F-81). */
+
+/* --- Status ---------------------------------------------------------------- */
+.home-status { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.home-status:empty { display: none; }
+/* A neutral banner lies on the page between lines; warnings and errors keep
+   their tinted container. */
+.home-banner {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px;
+  padding: 12px 0; border-top: 1px solid var(--color-border-subtle); border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text-primary); font-weight: 600;
+}
+.home-banner p { margin: 0; }
+.home-banner.warn, .home-banner.error { padding: 14px 18px; border: 0; border-radius: var(--radius-lg); }
+.home-banner.warn { background: var(--color-background-warning); color: var(--color-on-background-warning); }
+.home-banner.error { background: var(--color-background-danger); color: var(--color-on-background-danger); }
+.home-banner.info { color: var(--color-text-subtle); font-weight: 500; }
+.home-banner a { color: inherit; font-weight: 700; }
+
+/* --- Widget contents --------------------------------------------------------- */
+/* Tiles: the number leads, the label sits under it (like a score card);
+   no fill, a line above each tile, the number in the monospace face (F-81). */
+/* Key-figure tiles (overview, species page, records): no divider, a 3 px
+   accent bar on the left instead, so the figures stand out from the rows. */
+.home-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.home-tile {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--color-accent);
+}
+.home-tile-value { order: -1; font-family: var(--font-mono); font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; color: var(--color-text-emphasis); word-break: break-word; }
+/* The label under the number, bold and larger, so it is clear what the number means. */
+.home-tile-label { font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--color-text-primary); }
+.home-tile-sub { font-size: 13px; color: var(--color-text-muted); }
+/* Records (F-78): a record's day is a link. */
+a.home-tile-sub { align-self: flex-start; padding: 6px 0; color: inherit; text-decoration: underline; }
+.home-today-empty { margin: 14px 0 0; }
+.home-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; }
+.home-top-label { margin-right: 2px; font-size: 14px; color: var(--color-text-muted); }
+.home-top-chip { padding: 6px 12px; border-radius: var(--radius-full); background: var(--color-accent-soft); color: var(--color-on-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent-soft-border); font-size: 14px; font-weight: 600; text-decoration: none; }
+a.home-top-chip:hover { text-decoration: underline; }
+.home-show-all { display: inline-flex; align-items: center; min-height: 40px; margin-top: 8px; font-weight: 600; color: var(--color-accent); text-decoration: none; }
+.home-show-all::after { content: "→"; margin-left: 6px; transition: transform var(--motion-fast) var(--ease); }
+.home-show-all:hover::after { transform: translateX(3px); }
+
+body[data-preset="display"] .home-tile-value { font-size: 44px; }
+body[data-preset="display"] .home-top-chip { font-size: 18px; }
+
+@media (max-width: 559px) {
+  /* Phones: two compact tiles side by side. */
+  .home-tiles { grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+  .home-tile-value { font-size: 26px; }
+}
+
+/* --- Widget areas (F-81) ------------------------------------------------- */
+/* One wrapping flex row in layout order. A wide widget takes a line of its
+   own; compact widgets that follow each other share a line, as many as fit
+   at 320 px or more each (three on a desktop, two on a tablet, one on a
+   phone), and grow to fill it, so a compact widget alone takes the whole
+   width. A hidden widget (no data) leaves no gap. A widget that has not
+   rendered yet holds roughly its later place, so the ones further down stay
+   outside the viewport and wait. */
+.home-grid { margin-bottom: 16px; }
+.home-flow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 28px; }
+.home-widget { flex: 1 1 100%; min-width: 0; margin-bottom: 0; }
+.home-widget.is-compact { flex: 1 1 320px; }
+.home-widget[hidden] { display: none; }
+.home-widget.is-pending { min-height: 240px; }
+.home-widget-body > .panel-subtitle:first-child { margin-top: -10px; }
+.home-widget-body > .weather-readonly { margin-bottom: 0; }
+
+/* Compact widgets are narrow: detections there drop the preview and open
+   to the full width. */
+.home-widget.is-compact .detection-preview, .home-widget.is-compact .confidence-bars { display: none; }
+.home-widget.is-compact .detection-panel { padding-left: 0; }
+
+/* "Last heard": one detection, a little larger than in the list. */
+.home-latest .detection-name { font-size: 20px; }
+
+/* --- Customizing (F-69) ------------------------------------------------------ */
+/* "Customize" sits beside the page title. */
+.home-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
+.home-header > .page-title, .home-header > .page-subtitle { grid-column: 1; }
+.home-customize { grid-column: 2; grid-row: 1 / span 2; }
+
+/* The editor (home-edit.js): one compact row per widget. Phones put the
+   options on a second line, from 560 px everything is one line. */
+.home-edit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.home-edit-hint { display: block; margin: -4px 0 12px; }
+.home-edit-warning { margin: 0 0 14px; }
+.home-edit-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 8px;
+  min-height: 56px; padding: 6px 0; border-top: 1px solid var(--color-border-subtle);
+  transition: background-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
+}
+.home-edit-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.home-edit-title { min-width: 0; font-weight: 600; line-height: 1.3; color: var(--color-text-primary); overflow-wrap: anywhere; hyphens: auto; }
+/* "side by side" / "whole width" under the title (F-81). */
+.home-edit-size { font-size: 13px; line-height: 1.3; color: var(--color-text-muted); }
+/* Visible compact widgets that share a line on the page: a bar in the
+   accent colour joins their rows (and switched-off rows between them). Two
+   such groups always have a wide row between them, so their bars stay apart. */
+.home-edit-row.is-paired { box-shadow: inset 3px 0 0 var(--color-accent); }
+.home-edit-row.is-paired:not(.is-off) .home-edit-size { color: var(--color-accent); font-weight: 600; }
+.home-edit-controls { display: flex; align-items: center; gap: 4px; }
+.home-edit-options { grid-column: 2 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 8px 16px; padding-bottom: 4px; }
+.home-edit-option { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 500; color: var(--color-text-subtle); }
+.home-edit-option select { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+.home-edit-row .btn-icon[aria-disabled="true"] { opacity: 0.38; cursor: default; }
+.home-edit-row .btn-icon[aria-disabled="true"]:hover { background: var(--color-background-surface); }
+.home-edit-switch { min-height: 40px; margin: 0 0 0 6px; }
+
+/* The handle is the only part of a row that keeps the page from scrolling
+   under a finger; the rest of the row scrolls as usual. */
+.home-edit-handle {
+  display: flex; align-items: center; justify-content: center; width: 40px; height: 44px;
+  border-radius: var(--radius-sm); color: var(--color-icon-muted);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.home-edit-handle:hover { background: var(--color-background-hover); color: var(--color-icon-strong); }
+.home-edit-handle svg { width: 24px; height: 24px; fill: currentColor; pointer-events: none; }
+.home-edit-row.is-dragging { position: relative; z-index: 1; border-radius: var(--radius-md); background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent-soft-border), var(--elevation-2); }
+.home-edit-row.is-dragging .home-edit-title { color: var(--color-on-accent-soft); }
+.home-edit-row.is-dragging .home-edit-handle { color: var(--color-on-accent-soft); }
+body.home-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+body.home-dragging .home-edit-handle { cursor: grabbing; }
+
+/* Switched-off widgets keep their row and place, dimmed. */
+.home-edit-row.is-off .home-edit-title { font-weight: 500; color: var(--color-text-muted); }
+.home-edit-row.is-off .home-edit-options { opacity: 0.6; }
+
+.home-edit-actions { margin: 0 0 16px; }
+/* Announcements for screen readers only. */
+.home-edit-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 559px) {
+  /* Phones: everything a little tighter, so a title keeps its words whole
+     beside the controls. */
+  .home-edit-row { column-gap: 4px; }
+  .home-edit-handle { width: 32px; }
+  .home-edit-title { font-size: 15px; }
+  .home-edit-controls .btn-icon { min-width: 36px; min-height: 36px; }
+  .home-edit-switch { margin-left: 2px; }
+}
+@media (min-width: 560px) {
+  .home-edit-row { grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 12px; }
+  .home-edit-options { grid-column: auto; grid-row: auto; padding-bottom: 0; }
+  .home-edit-controls { grid-column: -2; }
+}
+/* The global rule in app.css already ends transitions for
+   prefers-reduced-motion; the editor has no other animation. */

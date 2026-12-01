@@ -1,0 +1,590 @@
+/* pages.css — page-level layout: headers, cards, forms, tables, charts.
+   Divider style (F-81 "Moos Farn"): cards and rows lie directly on the page,
+   without fill or rounding; a 1 px line in --color-border-subtle above each
+   card and each row separates them, sections are set apart by the size of
+   their heading and the space above it. Color only on avatars, active
+   chips, bars, the heatmap and the day/night cells; tonal fills get the
+   ring --color-accent-soft-border (visible in the dark scheme). */
+
+.page-header { margin: 4px 0 20px; }
+.page-title { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; color: var(--color-text-emphasis); }
+.page-subtitle { margin: 6px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+.panel {
+  margin-bottom: 8px; padding: 18px 0 12px;
+  border-top: 1px solid var(--color-border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+.panel-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; color: var(--color-text-emphasis); }
+.panel-subtitle { margin: 0 0 14px; font-size: 14px; color: var(--color-text-muted); }
+.panel-title + .panel-subtitle { margin-top: -6px; }
+.panel h3.panel-title { font-size: 18.5px; }
+
+.empty-state { padding: 40px 16px; text-align: center; color: var(--color-text-muted); }
+.empty-state strong { display: block; margin-bottom: 4px; font-size: 16px; color: var(--color-text-subtle); }
+
+/* Not ".loading": that is also a state class (status chip, dots, control). */
+.loading-row { display: flex; align-items: center; gap: 12px; padding: 18px 4px; color: var(--color-text-muted); }
+.spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--color-accent-soft); border-top-color: var(--color-accent); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Failed request with "Try again" (widgets.errorPanel). */
+.error-panel { padding: 12px; color: var(--color-status-danger); }
+.error-panel p { margin: 0 0 10px; }
+.error-panel p:last-child { margin-bottom: 0; }
+
+/* --- Toolbar / pager ----------------------------------------------------- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.toolbar-label { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 500; color: var(--color-text-subtle); white-space: nowrap; }
+.page-size { width: auto; min-height: 40px; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
+.pager-info { font-size: 13px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+/* --- Status cards (Settings) -------------------------------------------- */
+.status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.status-card { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--color-border-subtle); }
+.status-dot { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--color-text-disabled); }
+.status-dot.running { background: var(--color-status-success); }
+.status-dot.error { background: var(--color-status-danger); }
+.status-dot.loading { background: var(--color-status-warning-fill); }
+.status-dot.stopped { background: var(--color-text-disabled); }
+.status-dot.info { background: var(--color-status-info); }
+.status-label { font-size: 13px; color: var(--color-text-muted); }
+.status-value { font-size: 16px; font-weight: 700; color: var(--color-text-emphasis); }
+.status-detail { font-size: 12px; color: var(--color-text-muted); }
+
+/* --- Analysis control ---------------------------------------------------- */
+.control-indicator { margin-bottom: 14px; }
+.control-state {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px; padding: 6px 16px; border-radius: var(--radius-full);
+  background: var(--color-background-surface-strong); font-weight: 600;
+}
+.control-state .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--color-text-disabled); }
+.control-state.running { background: var(--color-background-success); color: var(--color-status-success); }
+.control-state.running .dot { background: var(--color-status-success); }
+.control-state.error { background: var(--color-background-danger); color: var(--color-status-danger); }
+.control-state.error .dot { background: var(--color-status-danger); }
+.control-state.loading .dot { background: var(--color-status-warning-fill); animation: pulse 1.2s infinite; }
+.control-detail { font-weight: 500; font-size: 13px; color: var(--color-text-muted); }
+/* On a tinted pill the detail takes the pill's status color, not grey. */
+.control-state.running .control-detail, .control-state.error .control-detail { color: inherit; }
+.control-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* --- Settings form ------------------------------------------------------- */
+.settings-form .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label { margin: 0; font-size: 14px; font-weight: 600; color: var(--color-text-subtle); }
+.field-hint { font-size: 13px; color: var(--color-text-muted); }
+.form-subhead { margin: 22px 0 10px; font-family: var(--font-sans); font-size-adjust: none; font-size: 15px; font-weight: 700; }
+/* Language, species names and formats (F-30/F-31/F-49): stacked fields. */
+.language-form .field + .field { margin-top: 16px; }
+.field-warn {
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  color: var(--color-on-background-warning); background: var(--color-background-warning);
+}
+.field-warn[hidden] { display: none; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.form-msg { min-height: 18px; margin-top: 8px; font-size: 14px; }
+.form-msg.ok { color: var(--color-status-success); }
+.form-msg.err { color: var(--color-status-danger); }
+
+/* Boolean settings as Material 3 switches: label left, switch right. The
+   thumb is a background gradient, so no extra markup is needed and the
+   control stays a native, form-associated checkbox. */
+.check-row {
+  display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: var(--tap-target); margin: 4px 0 10px;
+  font-size: 16px; font-weight: 400; cursor: pointer;
+}
+.check-row > span { flex: 1; min-width: 0; }
+.check-row input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  flex: none; width: 52px; height: 32px; margin: 0;
+  border: 2px solid var(--color-border-default); border-radius: var(--radius-full);
+  background: var(--color-background-surface-strong)
+    radial-gradient(circle, var(--color-border-default) 0 7.5px, transparent 8px) no-repeat left 0 center / 28px 28px;
+  cursor: pointer;
+  transition: background-position var(--motion) var(--ease), background-color var(--motion) var(--ease), border-color var(--motion) var(--ease);
+}
+.check-row input[type="checkbox"]:checked {
+  border-color: var(--color-accent-soft-border);
+  background-color: var(--color-accent-soft);
+  background-image: radial-gradient(circle, var(--color-accent) 0 11.5px, transparent 12px);
+  background-position: right 0 center;
+}
+.check-row input[type="checkbox"]:disabled { opacity: 0.38; cursor: default; }
+.check-row input:disabled + span { color: var(--color-text-disabled); }
+/* Sub-option of the range filter (F-32): indented under its switch. */
+.range-hide-stored, .range-hide-stored + .field-hint { margin-left: 24px; }
+
+/* --- Overlap control ----------------------------------------------------- */
+.overlap-control { margin: 4px 0 8px; }
+.overlap-row { display: flex; align-items: center; gap: 14px; }
+.overlap-row input[type="range"] { flex: 1; height: 28px; }
+.overlap-number { display: flex; align-items: center; gap: 6px; }
+.overlap-number input[type="number"] { width: 84px; }
+.overlap-unit { color: var(--color-text-muted); }
+.overlap-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.overlap-chip { padding: 4px 12px; border-radius: var(--radius-xs); background: var(--color-background-surface-strong); color: var(--color-text-subtle); font-size: 13px; font-weight: 600; }
+.overlap-warn { margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--color-background-warning); color: var(--color-on-background-warning); font-size: 13px; }
+
+/* --- Logs ---------------------------------------------------------------- */
+.log-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.log-item { display: flex; gap: 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--color-background-danger); font-size: 13px; }
+.log-time { flex: none; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.log-msg { color: var(--color-status-danger); word-break: break-word; }
+/* Device notices (F-83): same list as the error log, colored by level. */
+.log-item.notice-warning { background: var(--color-background-warning); }
+.log-item.notice-warning .log-msg { color: var(--color-on-background-warning); }
+.log-item.notice-info { background: var(--color-background-info); }
+.log-item.notice-info .log-msg { color: var(--color-text-primary); }
+.notice-times { margin-top: 4px; }
+.notice-times summary { cursor: pointer; color: var(--color-text-muted); }
+.notice-days { list-style: none; margin: 4px 0 0; padding: 0; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.notice-day { font-weight: 600; }
+.notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
+.report-text { width: 100%; margin-top: 6px; font-family: var(--font-mono); font-size: 12px; }
+/* Feedback tab (F-84): description, options and the report preview. */
+.feedback-report textarea { width: 100%; }
+.feedback-options { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+.feedback-options legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.feedback-contents p { margin: 0 0 6px; }
+.feedback-contents ul { margin: 0 0 6px; padding-left: 20px; }
+.feedback-contents li { margin: 2px 0; }
+
+/* --- Statistics ---------------------------------------------------------- */
+/* A section's parameter (day, metric, period) right under its title (F-67). */
+.stats-param { margin-bottom: 18px; }
+/* A section scrolled to (calendar day, overview link) stays clear of the
+   sticky app bar and, from 1024 px, the tab row under it. */
+.stats-panel { scroll-margin-top: calc(var(--app-bar-height) + 12px); }
+@media (min-width: 1024px) {
+  .stats-panel { scroll-margin-top: calc(var(--app-bar-height) + 60px); }
+}
+
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 184px; padding: 8px 0 0; overflow-x: auto; }
+.bar-col { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 6px; min-width: 24px; }
+.bar-fill-wrap { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; width: 100%; height: 144px; }
+.bar-value { margin-bottom: 4px; font-size: 11px; font-weight: 700; text-align: center; color: var(--color-text-subtle); font-variant-numeric: tabular-nums; }
+.bar-fill { width: 100%; min-height: 3px; border-radius: 6px 6px 2px 2px; background: var(--color-accent); }
+.bar-label { font-size: 11px; color: var(--color-text-muted); white-space: nowrap; }
+/* Phones: with many bars every other date label is left out (the newest
+   stays labelled), otherwise neighbouring labels run into each other. */
+@media (max-width: 559px) {
+  .bar-chart { gap: 4px; }
+  .bar-col { min-width: 16px; }
+  .bar-col:last-child { align-items: flex-end; }
+  .bar-chart:has(> .bar-col:nth-child(8)) > .bar-col:nth-last-child(even) .bar-label { visibility: hidden; }
+}
+
+.stats-table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.stats-table th, .stats-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--color-border-subtle); }
+.stats-table th { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-muted); }
+.stats-table tbody tr:last-child td { border-bottom: 0; }
+
+.species-list { display: flex; flex-direction: column; }
+.species-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 56px; padding: 10px 0; border: 0; border-top: 1px solid var(--color-border-subtle); border-radius: 0;
+  background: transparent; color: var(--color-text-primary);
+  font-size: 16px; font-weight: 400; text-align: left; cursor: pointer;
+}
+.species-row:hover { background: var(--color-background-hover); }
+/* The species list (F-66) can hold hundreds of rows: off-screen rows skip
+   layout and paint. */
+a.species-row { text-decoration: none; content-visibility: auto; contain-intrinsic-size: auto 72px; }
+.species-row .species-names { flex: 1; }
+.species-summary { margin: 16px 4px 12px; font-size: 14px; }
+.species-names { display: flex; flex-direction: column; min-width: 0; }
+.species-common { font-weight: 700; }
+.species-latin { font-size: 13px; font-style: italic; color: var(--color-text-muted); }
+.species-last { font-size: 13px; color: var(--color-text-muted); }
+.species-count { flex: none; font-size: 20px; font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+
+/* Species activity (F-20): rows with a frequency bar and an hourly sparkline. */
+.activity-legend { margin: 0 0 12px; font-size: 13px; }
+.activity-list { display: flex; flex-direction: column; }
+.activity-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--color-border-subtle); border-radius: 0;
+  background: transparent; color: var(--color-text-primary);
+  font-size: 16px; font-weight: 400; text-align: left; cursor: pointer;
+}
+.activity-row:hover { background: var(--color-background-hover); }
+a.activity-row { text-decoration: none; }
+.activity-avatar {
+  display: flex; flex: none; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: var(--radius-full);
+  background: var(--color-accent-soft); color: var(--color-on-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--color-accent-soft-border);
+  font-size: 18px; font-weight: 700;
+}
+.activity-main { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
+.activity-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.freq-track { display: block; height: 6px; border-radius: var(--radius-full); background: var(--color-background-surface-strong); overflow: hidden; }
+.freq-fill { display: block; height: 100%; border-radius: var(--radius-full); background: var(--color-accent); }
+.sparkline { position: relative; }
+.spark-marks { position: relative; height: 16px; }
+.spark-mark { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; line-height: 16px; color: var(--color-text-muted); }
+.spark-svg { display: block; width: 100%; height: 40px; }
+/* One cell per hour: bluish by night, light beige by day. */
+.spark-cell { fill: var(--color-spark-night); }
+.spark-cell-day { fill: var(--color-spark-day); }
+.spark-bar { fill: var(--color-accent-strong); }
+.activity-more { display: block; margin: 12px auto 0; }
+div.activity-row { cursor: default; }
+div.activity-row:hover { background: transparent; }
+
+/* Hour bars (F-79): 24 columns on one scale, the comparison day as a step
+   line over them. A column is tinted by day or night when the sun times are
+   known; the current hour is marked. The plot keeps room above the bars for
+   the number of the busiest hour. */
+.hour-bars { min-width: 0; }
+.hour-plot { position: relative; padding-top: 20px; }
+.hour-cols {
+  display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px;
+  height: 132px; border-bottom: 1px solid var(--color-border-default);
+}
+.hour-col {
+  position: relative; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 2px 2px 0 0;
+  background: none; color: inherit; font: inherit;
+}
+button.hour-col { cursor: pointer; }
+.hour-col.is-night { background: var(--color-spark-night); }
+.hour-col.is-day { background: var(--color-spark-day); }
+/* The current hour: a mark under its column and a stronger bar. */
+.hour-col.is-now::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 3px;
+  border-radius: var(--radius-full); background: var(--color-accent);
+}
+.hour-col.is-now .hour-fill { background: var(--color-accent-strong); }
+.hour-fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 4px 4px 0 0; background: var(--color-accent); }
+button.hour-col:hover .hour-fill { background: var(--color-accent-strong); }
+.hour-value {
+  position: absolute; left: 50%; transform: translateX(-50%); padding-bottom: 2px;
+  font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  color: var(--color-text-subtle); font-variant-numeric: tabular-nums;
+}
+.hour-value.at-start { left: 0; transform: none; }
+.hour-value.at-end { left: auto; right: 0; transform: none; }
+/* Same box as the columns (above their baseline); the line keeps its width
+   although the drawing is stretched. The halo separates it from the bars. */
+.hour-compare { position: absolute; left: 0; bottom: 1px; width: 100%; height: 132px; overflow: visible; pointer-events: none; }
+.hour-compare polyline { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.hour-compare-halo { stroke: var(--color-background-surface); stroke-width: 4px; }
+.hour-compare-line { stroke: var(--color-chart-compare); stroke-width: 2px; }
+.hour-axis {
+  display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; margin-top: 10px;
+  font-size: 11px; line-height: 16px; white-space: nowrap; color: var(--color-text-muted);
+}
+.hour-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 13px; color: var(--color-text-subtle); }
+.hour-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.hour-swatch-bar { width: 10px; height: 12px; border-radius: 3px 3px 0 0; background: var(--color-accent); }
+.hour-swatch-line { width: 18px; border-top: 2px solid var(--color-chart-compare); }
+.hour-note { margin: 10px 0 0; font-size: 14px; }
+
+/* Day heatmap (F-58): species × hour on one colour scale. The grid has a
+   name column plus 24, 12 or 4 hour columns (--heat-cols, set by the widget
+   from its width). Empty cells keep only a faint outline. */
+.heat-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+.heat-nav .heat-date { flex: 0 1 13rem; min-width: 0; }
+.heatmap { width: 100%; min-width: 0; }
+.heat-grid {
+  display: grid; gap: 2px; align-items: stretch;
+  grid-template-columns: minmax(84px, 9rem) repeat(var(--heat-cols), minmax(0, 1fr));
+}
+.heat-cols-24 { grid-template-columns: minmax(96px, 11rem) repeat(24, minmax(0, 1fr)); }
+/* With the day's summary (F-80): a column for the row's sum after the name,
+   and a first row with all species summed. */
+.heat-grid.heat-totals { grid-template-columns: minmax(84px, 9rem) minmax(2rem, auto) repeat(var(--heat-cols), minmax(0, 1fr)); }
+.heat-cols-24.heat-totals { grid-template-columns: minmax(96px, 11rem) minmax(2rem, auto) repeat(24, minmax(0, 1fr)); }
+/* Four columns (a phone): a narrower name keeps the cells as wide as without the sum. */
+.heat-cols-4.heat-totals { grid-template-columns: minmax(84px, 7rem) minmax(2rem, auto) repeat(4, minmax(0, 1fr)); }
+.heat-sum-head { padding-right: 6px; font-size: 11px; line-height: 16px; text-align: right; color: var(--color-text-muted); }
+.heat-sum {
+  display: flex; align-items: center; justify-content: flex-end; min-width: 0;
+  padding: 0 6px 0 2px; border: 0; background: none; color: var(--color-text-primary);
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+button.heat-sum { cursor: pointer; }
+button.heat-sum:hover { text-decoration: underline; }
+.heat-total-name { cursor: default; }
+.heat-total-name, .heat-total-name + .heat-sum, .heat-total-cell { margin-bottom: 4px; }
+.heat-total-name + .heat-sum { font-weight: 700; }
+.heat-label { align-self: center; font-size: 12px; color: var(--color-text-muted); }
+.heat-weather { grid-column: 2 / -1; padding: 4px 0; font-size: 13px; }
+.heat-sun { height: 20px; border-radius: 4px; font-size: 11px; line-height: 20px; text-align: center; color: var(--color-text-subtle); }
+.heat-sun-night { background: var(--color-spark-night); }
+.heat-sun-day { background: var(--color-spark-day); }
+.heat-sun-dawn { background: linear-gradient(135deg, var(--color-spark-night) 50%, var(--color-spark-day) 50%); }
+.heat-sun-dusk { background: linear-gradient(135deg, var(--color-spark-day) 50%, var(--color-spark-night) 50%); }
+.heat-corner { min-height: 16px; }
+.heat-hour { overflow: visible; font-size: 11px; line-height: 16px; white-space: nowrap; color: var(--color-text-muted); }
+.heat-hour.is-now { font-weight: 700; color: var(--color-accent); }
+.heat-name {
+  display: flex; flex-direction: column; justify-content: center; min-width: 0;
+  padding: 2px 6px 2px 0; color: var(--color-text-primary); text-decoration: none;
+}
+a.heat-name:hover .heat-common { text-decoration: underline; }
+.heat-common, .heat-latin { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.heat-common { font-size: 13px; font-weight: 600; }
+.heat-latin { font-size: 11px; font-style: italic; color: var(--color-text-muted); }
+.heat-cell {
+  display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 32px;
+  padding: 0; border: 0; border-radius: 4px; overflow: hidden;
+  font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+button.heat-cell { cursor: pointer; }
+button.heat-cell:hover { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.heat-0 { box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+.heat-1 { background: var(--color-heat-1); color: var(--color-on-heat-low); }
+.heat-2 { background: var(--color-heat-2); color: var(--color-on-heat-low); }
+.heat-3 { background: var(--color-heat-3); color: var(--color-on-heat-low); }
+.heat-4 { background: var(--color-heat-4); color: var(--color-on-heat-high); }
+.heat-5 { background: var(--color-heat-5); color: var(--color-on-heat-high); }
+.heat-6 { background: var(--color-heat-6); color: var(--color-on-heat-high); }
+/* The current hour: a ring around its column. */
+.heat-cell.is-now, .heat-sun.is-now { box-shadow: inset 0 0 0 2px var(--color-accent); }
+.heat-legend {
+  display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 12px;
+  font-size: 12px; color: var(--color-text-muted);
+}
+.heat-swatch { width: 16px; height: 12px; border-radius: 2px; }
+
+/* Station calendar (F-77): a column per week (--cal-weeks, set by the widget
+   from its width), a row per weekday. Cells keep 14 px with 2 px between
+   them; a narrow screen shows fewer weeks. The colours are the heatmap's
+   steps (.heat-0 … .heat-6). */
+.calendar { width: 100%; min-width: 0; }
+.cal-body { display: inline-block; max-width: 100%; }
+.cal-grid { display: grid; gap: 2px; }
+.cal-row { display: grid; grid-template-columns: 28px repeat(var(--cal-weeks), 14px); gap: 2px; }
+.cal-months { height: 16px; margin-bottom: 2px; overflow: hidden; }
+.cal-month { overflow: visible; font-size: 11px; line-height: 16px; white-space: nowrap; color: var(--color-text-muted); }
+.cal-weekday { overflow: hidden; font-size: 10px; line-height: 14px; white-space: nowrap; color: var(--color-text-muted); }
+.cal-cell, .cal-gap { width: 14px; height: 14px; border-radius: 3px; }
+.cal-cell.is-link { cursor: pointer; }
+.cal-cell.is-link:hover { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.cal-cell.is-today { box-shadow: inset 0 0 0 2px var(--color-accent); }
+.cal-cell:focus-visible { outline: 3px solid var(--color-text-emphasis); outline-offset: 1px; position: relative; z-index: 1; }
+.cal-legend { justify-content: flex-start; margin-top: 10px; }
+
+/* Dawn chorus (F-76): the ranked list carries the content; the timeline
+   under each row (beside it where there is room) is decoration. */
+.stats-section { margin-top: 28px; }
+.stats-section-title { margin: 0 0 8px; font-size: 18.5px; font-weight: 700; color: var(--color-text-emphasis); }
+.first-song { container-type: inline-size; min-width: 0; }
+.first-song-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.first-song-row {
+  display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: 6px 10px;
+  padding: 10px 0; border-top: 1px solid var(--color-border-subtle);
+}
+.first-song-rank { font-size: 18px; font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.first-song-text { display: flex; flex-direction: column; min-width: 0; }
+.first-song-name { font-weight: 700; color: var(--color-text-primary); overflow-wrap: anywhere; }
+a.first-song-name { text-decoration: none; }
+a.first-song-name:hover { text-decoration: underline; }
+.first-song-when { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 14px; color: var(--color-text-subtle); }
+.first-song-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.first-song-track {
+  position: relative; grid-column: 2; height: 6px; border-radius: var(--radius-full);
+  background: var(--color-background-surface-strong);
+}
+.first-song-sunline { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--color-text-muted); }
+.first-song-dot {
+  position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 2px var(--color-background-surface-subtle);
+}
+.first-song-axis { padding-top: 0; padding-bottom: 0; margin-bottom: 4px; border-top: 0; }
+.first-song-scale {
+  position: relative; grid-column: 2; display: flex; justify-content: space-between;
+  font-size: 11px; line-height: 16px; color: var(--color-text-muted); font-variant-numeric: tabular-nums;
+}
+.first-song-sun { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; }
+@container (min-width: 600px) {
+  .first-song-row { grid-template-columns: 2rem minmax(0, 15rem) minmax(0, 1fr); column-gap: 16px; }
+  .first-song-track, .first-song-scale { grid-column: 3; }
+}
+
+/* --- Filter bar (F-65; filterBar() in widgets.js) -------------------------- */
+/* Main row: the important fields side by side with their labels above
+   (F-81), wrapping on narrow screens. Below it "More filters (n)", the
+   active filters as chips that remove them, "reset"; the less used fields
+   open on request on every width. */
+.filter-bar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.filter-bar:focus { outline: none; }
+.filter-main { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.filter-main > .filter-field { flex: 0 1 auto; align-items: stretch; gap: 4px; max-width: 100%; }
+.filter-main > .filter-field:has(> input[type="search"]) { position: relative; flex: 1 1 220px; }
+.filter-main > .filter-field:has(> select) { flex: 0 1 220px; }
+.filter-main .filter-field-label { font-size: 12px; font-weight: 600; color: var(--color-text-muted); }
+.filter-main .filter-species { max-width: none; }
+/* The suggestions open over the list instead of pushing the row apart. */
+.filter-main .filter-suggestions {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 5; max-width: none; margin-top: 4px; padding: 6px;
+  box-sizing: border-box; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-sm);
+  background: var(--color-background-surface); box-shadow: var(--elevation-2);
+}
+.filter-main .filter-suggestions > .muted { padding: 6px; }
+.filter-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filter-head.is-empty { display: none; }
+.filter-toggle { display: inline-flex; align-items: center; gap: 8px; }
+.filter-toggle-icon {
+  width: 8px; height: 8px; margin-top: -4px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform var(--motion-fast) var(--ease);
+}
+.filter-toggle[aria-expanded="true"] .filter-toggle-icon { margin-top: 4px; transform: rotate(-135deg); }
+.filter-active { display: contents; }
+.filter-active-chip {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; padding: 6px 12px;
+  border: 0; border-radius: var(--radius-xs);
+  background: var(--color-accent-soft); color: var(--color-on-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--color-accent-soft-border);
+  font-size: 14px; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.filter-active-chip:hover { box-shadow: inset 0 0 0 1px var(--color-accent-soft-border), var(--elevation-1); }
+.filter-body {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 14px 0;
+  border-top: 1px solid var(--color-border-subtle); border-bottom: 1px solid var(--color-border-subtle);
+}
+.filter-body[hidden] { display: none; }
+.filter-field { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.filter-field-label { font-size: 13px; font-weight: 700; color: var(--color-text-subtle); }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-dates { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.filter-date { width: auto; max-width: 11em; }
+.filter-species { max-width: 22em; }
+.filter-suggestions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; max-width: 22em; }
+.filter-suggestions:empty { display: none; }
+.filter-suggestion {
+  display: flex; flex-direction: column; align-items: flex-start; min-height: 40px; padding: 6px 12px;
+  border: 1px solid var(--color-border-input); border-radius: var(--radius-sm);
+  background: var(--color-background-surface); color: var(--color-text-primary); text-align: left; cursor: pointer;
+}
+.filter-suggestion:hover { background: var(--color-background-hover); }
+@media (min-width: 720px) {
+  .filter-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-body > .weather-filter { grid-column: 1 / -1; }
+}
+
+/* "All detections": a heading per day, and neighbouring detections of one
+   species folded into a row that opens to their cards (F-65). */
+.day-heading { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: var(--color-text-subtle); }
+.day-heading:first-child { margin-top: 0; }
+.detection-run { border-top: 1px solid var(--color-border-subtle); }
+.detection-run > summary { min-height: 44px; padding: 12px 0; font-weight: 600; cursor: pointer; }
+.detection-run-cards { display: flex; flex-direction: column; padding: 0 0 4px 16px; }
+
+/* Species page (F-66): placeholder picture beside the names. */
+.species-back { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 4px 0; font-weight: 600; text-decoration: none; }
+.species-back:hover { text-decoration: underline; }
+.species-head { display: flex; align-items: center; gap: 16px; }
+.species-picture { width: 72px; height: 72px; font-size: 32px; }
+.species-head-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.species-head-latin { margin: 4px 0 0; font-size: 15px; }
+.species-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 10px; }
+/* A failed block or unblock (F-26) on the species page. */
+.species-action-error { margin: 6px 0 0; font-size: 13px; color: var(--color-status-danger); }
+.species-action-error:empty { display: none; }
+.empty-state > button { margin-top: 14px; }
+
+@media (max-width: 559px) {
+  .panel { padding: 16px 0 12px; }
+  .page-title { font-size: 26px; }
+}
+
+/* --- Segmented control (F-81) --------------------------------------------- */
+/* Every choice of one among a few options looks the same: the tab bars
+   (tabBar() in widgets.js: settings, statistics), the view parameters of the
+   statistics, the theme switch and the choices of the filter bars
+   (chipGroup()). A row framed like the chips; the chosen
+   option is filled in the accent, which differs from the surface in
+   lightness, not only in hue. Options with
+   long labels wrap; a tab bar scrolls sideways on a narrow phone instead, so
+   the panels below never jump when the tab changes. */
+.segmented {
+  display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 3px; box-sizing: border-box;
+  border: 1px solid var(--color-border-input); border-radius: var(--radius-sm);
+  background: transparent;
+}
+.segment {
+  flex: none; min-height: 40px; padding: 0 14px;
+  border: 0; border-radius: calc(var(--radius-sm) - 3px);
+  background: transparent; color: var(--color-text-primary);
+  font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease);
+}
+.segment:hover { background: var(--color-background-hover); }
+.segment.active, .segment.active:hover { background: var(--color-segment-selected); color: var(--color-on-segment-selected); }
+/* The focus ring would be cut off by a scrolling row: draw it inside. */
+.segment:focus-visible { outline-offset: -2px; }
+
+/* Appearance (F-57, F-82): one labelled switch per row; font options show
+   their label in the face they pick. */
+.appearance { display: grid; gap: 16px; }
+.appearance-row { display: grid; justify-items: start; gap: 6px; }
+.appearance-label { font-size: 13px; font-weight: 700; color: var(--color-text-subtle); }
+.font-sample-comfortaa { font-family: "Comfortaa", var(--font-system); }
+.font-sample-fraunces { font-family: "Fraunces", Georgia, serif; }
+.font-sample-system { font-family: var(--font-system); }
+.font-sample-lexend { font-family: "Lexend", var(--font-system); }
+.font-sample-atkinson { font-family: "Atkinson Hyperlegible Next", var(--font-system); }
+.font-sample-andika { font-family: "Andika", var(--font-system); }
+.font-sample-noto { font-family: "Noto Sans", var(--font-system); }
+/* relative: the tabs' offsetLeft is measured from the row (widgets.js). */
+.tab-bar {
+  position: relative; display: flex; flex-wrap: nowrap; width: fit-content; margin: -4px 0 16px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.settings-tabpanel[hidden] { display: none; }
+.settings-tab-hint { margin: 0 4px 12px; font-size: 14px; color: var(--color-text-muted); }
+.range-row { display: flex; align-items: center; gap: 12px; }
+.range-row input[type="range"] { flex: 1; }
+.range-value { min-width: 48px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.coverage-hint { margin: 4px 0 16px; font-size: 14px; }
+
+/* Settings → animal groups: stored detections the filter now excludes. */
+.groups-cleanup:empty { display: none; }
+.groups-cleanup { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-border-subtle); }
+.groups-excluded { margin: 0 0 4px; font-weight: 600; }
+
+/* Settings → location: range filter state and the expected species (F-32). */
+.range-state { margin-top: 12px; }
+.range-state .control-state { font-size: 14px; }
+.range-list-actions { margin-top: 4px; }
+.expected-species:empty { display: none; }
+.expected-species { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-border-subtle); }
+.expected-summary { margin: 0 0 8px; font-weight: 600; }
+.expected-list { max-height: 360px; margin-bottom: 12px; overflow-y: auto; }
+.expected-list li { align-items: center; padding: 8px 0; }
+.expected-name { display: flex; flex-direction: column; min-width: 0; }
+.expected-sci { font-size: 12px; font-style: italic; color: var(--color-text-muted); }
+.expected-meta { display: flex; flex: none; align-items: center; gap: 8px; font-size: 13px; }
+.expected-heard { padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-accent-soft); color: var(--color-on-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent-soft-border); font-weight: 600; }
+.expected-score { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; color: var(--color-text-subtle); }
+
+/* --- Weather entry (F-47) and filter (F-48) ------------------------------- */
+.weather-entry, .weather-filter { display: flex; flex-direction: column; gap: 12px; }
+.weather-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Material 3 filter chips. */
+.weather-chip, .filter-chip {
+  min-height: 36px; padding: 6px 14px; border: 1px solid var(--color-border-input); border-radius: var(--radius-xs);
+  background: var(--color-background-surface); color: var(--color-text-subtle);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.weather-chip:hover, .filter-chip:hover { background: var(--color-background-hover); }
+.weather-chip.active, .filter-chip.active { border-color: var(--color-accent-soft-border); background: var(--color-accent-soft); color: var(--color-on-accent-soft); }
+.weather-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.weather-temp { width: 7em; }
+.weather-date { max-width: 12em; }
+.weather-temp.invalid { border-color: var(--color-status-danger); box-shadow: inset 0 0 0 1px var(--color-status-danger); }
+.weather-status { margin: 0; font-size: 13px; }
+.weather-readonly { margin: 0 0 12px; font-weight: 600; }
+.weather-filter-title { font-size: 15px; font-weight: 700; color: var(--color-text-emphasis); }
+.weather-filter-note { margin: 0; font-size: 13px; color: var(--color-text-muted); }
+.weather-filter-note.active { color: var(--color-accent); font-weight: 600; }
+body[data-preset="display"] .weather-readonly { font-size: 22px; }

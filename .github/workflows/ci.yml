@@ -1,0 +1,58 @@
+# CI gate: gofmt + vet + tests + ARM cross-builds.
+# Purpose: no broken build ever reaches a field device — every push and PR
+# must compile for both Pi targets and pass the full test suite.
+name: CI
+
+on:
+  push:
+    branches: [main, master, "feature/**"]
+  pull_request:
+
+jobs:
+  test:
+    name: Format, Vet, Test, Cross-Build
+    runs-on: ubuntu-latest
+    # Match the production builds (Dockerfile, cross-builds below): pure Go,
+    # no cgo. With cgo on, internal/birdnet/tflite_runner.go (linux && cgo)
+    # would compile and need the TensorFlow Lite C headers, which the runner
+    # does not have; the stub runner is used instead.
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Run gofmt -w on:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      # Install and image scripts run under dash on the Pi (/bin/sh): a
+      # syntax error there would only show on a device or in a release run.
+      - name: Shell syntax (deploy scripts)
+        run: |
+          for f in $(git ls-files 'deploy/*.sh'); do
+            sh -n "$f" || { echo "syntax error in $f"; exit 1; }
+          done
+
+      - name: go test
+        run: go test ./...
+
+      # Production target: Raspberry Pi OS 64-bit (Pi 4/5, Zero 2 W).
+      - name: Cross-build linux/arm64
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /tmp/smartfinch-arm64 .
+
+      # Secondary target: 32-bit Raspberry Pi OS (Zero 2 W legacy images).
+      - name: Cross-build linux/armv7
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -o /tmp/smartfinch-armv7 .

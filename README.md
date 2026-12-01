@@ -1,0 +1,65 @@
+# Smartfinch Pi
+
+Offline bird station: a Raspberry Pi with a USB microphone records outdoors, recognizes bird species with BirdNET and shows them in a web page that every phone, tablet or laptop in the same Wi-Fi can open. Everything runs on the Pi, without a cloud and without accounts. It is meant for anyone, at home, in a club or in educational settings.
+
+## Features
+
+- Bird detection with BirdNET v2.4, filtered by location and season, with 3-second recordings and spectrograms.
+- Overview of the day, full history with filters, species pages and statistics.
+- Setup wizard over the station's own Wi-Fi hotspot; no keyboard, screen or terminal needed.
+- Presets that decide what the station shows (full view, research yourself, projector), species lists, weather entry.
+- Optional settings password with protection levels.
+- German and US English.
+- Updates through the settings.
+
+## Hardware
+
+Raspberry Pi Zero 2 W as the minimum; Pi 4 or 5 when many people connect at the same time. A USB microphone, a matching power supply and a microSD card with 16 GB or more. Details: [guide/hardware.md](documentation/guide/hardware.md).
+
+## Status
+
+Pre-release: so far there are only release candidates. Several features are not yet verified on real devices, and detections cannot be exported yet. Details: [project status and limits](documentation/guide/README.md#project-status-and-limits).
+
+## Guide
+
+Setting up and looking after a station: **[documentation/guide](documentation/guide/README.md)** (hardware, installation, first start, use, updates, troubleshooting, privacy notice).
+
+## Quick start
+
+Flash the SD image from the [releases](https://github.com/birdnet-team/smartfinch-pi/releases) with Raspberry Pi Imager, or install on a fresh Raspberry Pi OS (Bookworm or newer) over SSH:
+
+```sh
+curl -fsSL https://github.com/birdnet-team/smartfinch-pi/releases/latest/download/install.sh | sudo sh
+```
+
+As long as there are only pre-releases, `latest` finds nothing; use the command from the notes of the newest pre-release. Step by step: [guide/installation.md](documentation/guide/installation.md).
+
+## Development
+
+A Go service provides the web UI, the JSON API and the capture worker; a Python sidecar runs the BirdNET inference. Build and deploy to a Pi (build → upload → install → restart → verification):
+
+```sh
+make deploy-pi PI_HOST=raspberrypi.local PI_USER=admin
+```
+
+Windows without make:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\deploy-pi.ps1 -PiHost raspberrypi.local -PiUser admin
+```
+
+The BirdNET sidecar is installed once, separately, and needs the BirdNET model, which is not in the repository (`sh deploy/release/fetch-model.sh data/BirdNET_v2.4_tflite_fp16`). Procedure, prerequisites, releases and verification: [documentation/deployment.md](documentation/deployment.md).
+
+## Documentation
+
+Start with the index [documentation/README.md](documentation/README.md): vision, architecture, BirdNET pipeline, API, feature backlog and the binding rules for developers and agents.
+
+## Contributing and security
+
+Local development, the BirdNET model, checks and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not as a public issue.
+
+## License
+
+The code is licensed under the [MIT License](LICENSE).
+
+Third-party models and data are not covered by it. The BirdNET model is licensed under **CC BY-NC-SA 4.0** (no commercial use, share alike). The offline map data comes from Natural Earth (public domain) and GeoNames (CC BY 4.0). Because of the model's NC condition, commercial operation of Smartfinch Pi with BirdNET is not permitted, even though the code itself is MIT-licensed. Details and required attributions: [NOTICE](NOTICE).

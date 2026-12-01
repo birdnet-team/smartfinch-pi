@@ -1,0 +1,127 @@
+/* location.css — the map location picker (location-picker.js, F-32). */
+
+.loc-picker { display: grid; gap: 10px; margin-top: 4px; }
+.loc-where { margin: 0; font-size: 14px; color: var(--color-text-subtle); }
+.loc-search label { margin-top: 0; }
+.loc-search-msg:empty { display: none; }
+.loc-search-msg { margin: 6px 0 0; }
+
+.loc-map {
+  position: relative;
+  height: clamp(300px, 58vw, 440px);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-map-sea);
+  cursor: grab;
+  /* The map handles drag and pinch itself instead of scrolling the page. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.loc-map:active { cursor: grabbing; }
+.loc-map:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+/* Keyboard users choose the map center (Enter): show where that is. */
+.loc-map:focus-visible::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 2px solid var(--color-map-marker);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.loc-map-svg { display: block; width: 100%; height: 100%; }
+
+.loc-land { fill: var(--color-map-land); stroke: var(--color-map-border); stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.loc-lakes { fill: var(--color-map-sea); stroke: var(--color-map-water); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.loc-rivers { fill: none; stroke: var(--color-map-water); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.55; stroke-linejoin: round; }
+.loc-states { fill: none; stroke: var(--color-map-border); stroke-width: 0.8; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+
+.loc-town-dot { fill: var(--color-map-label); }
+.loc-town {
+  font-size: 11px;
+  fill: var(--color-map-label);
+  /* Halo so names stay readable across borders and rivers. */
+  stroke: var(--color-map-land);
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.loc-town.major { font-size: 12px; font-weight: 700; }
+
+.loc-accuracy { fill: var(--color-map-marker); fill-opacity: 0.16; stroke: var(--color-map-marker); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.loc-pin { fill: var(--color-map-marker); stroke: var(--color-map-land); stroke-width: 2.5; }
+
+.loc-zoom { position: absolute; top: 8px; right: 8px; display: grid; gap: 6px; }
+.loc-zoom-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-map-land);
+  box-shadow: var(--elevation-1);
+  color: var(--color-text-primary);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.loc-zoom-btn:hover { background: var(--color-background-surface-subtle); }
+
+.loc-attribution {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 2px 6px;
+  border-top-left-radius: 6px;
+  background: var(--color-map-land);
+  color: var(--color-text-muted);
+  font-size: 10px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.loc-wheel-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: var(--radius-xs);
+  background: var(--color-text-primary);
+  color: var(--color-background-surface);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.loc-wheel-hint[hidden] { display: none; }
+
+.loc-map-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--color-map-sea);
+}
+.loc-map-error { margin: 0; text-align: center; color: var(--color-text-subtle); }
+
+.loc-status { margin: 0; font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.loc-clear {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 400;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.loc-manual-title { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--color-text-subtle); }
+.loc-manual .field label { margin-top: 8px; }
+.loc-manual .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }

@@ -1,0 +1,48 @@
+[Unit]
+Description=Smartfinch Pi baseline web service
+After=network-online.target birdnet-server.service
+Wants=network-online.target birdnet-server.service
+
+[Service]
+Type=simple
+# Port 80 for addresses without a port (http://amsel.local) and the captive
+# portal of the hotspot; 8080 keeps old links and bookmarks working (F-55).
+Environment=SMARTFINCH_ADDR=:80,:8080
+Environment=SMARTFINCH_CONFIG=/var/lib/smartfinch/config.json
+Environment=SMARTFINCH_DB=/var/lib/smartfinch/smartfinch.db
+Environment=SMARTFINCH_SYSTEM_MODE=real
+# Audio chunks live on tmpfs (no SD wear) where the BirdNET sidecar can read
+# them; PrivateTmp would hide /tmp from the sidecar process.
+Environment=SMARTFINCH_BIRDNET_TMPDIR=/run/smartfinch
+Environment=SMARTFINCH_BIRDNET_URL=http://127.0.0.1:7667
+# Species names in German and English (F-31) come from the sidecar's label
+# files (de.txt, en_us.txt; installed with the sidecar by install.sh or
+# install-birdnet-pi.ps1).
+Environment=SMARTFINCH_SPECIES_LABELS_DIR=/opt/smartfinch/birdnet/model/labels
+# Retained detection clips + cached spectrograms live on persistent storage
+# (not tmpfs) so they survive reboots; the BirdNET sidecar reads the clips to
+# render spectrograms on demand. Whether clips are kept is the settings
+# switch (retain_audio); no environment override.
+Environment=SMARTFINCH_AUDIO_DIR=/var/lib/smartfinch/clips
+Environment=SMARTFINCH_SPECTROGRAM_DIR=/var/lib/smartfinch/clips/.spectrograms
+# Update from the UI (F-39): the download waits here for
+# smartfinch-update.service, which sets the same directory and swaps the
+# binary in /opt (read-only for this service).
+Environment=SMARTFINCH_UPDATE_DIR=/var/lib/smartfinch/update
+RuntimeDirectory=smartfinch
+ExecStart=/opt/smartfinch/smartfinch
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+# Read-only file system except the paths below (RuntimeDirectory and the
+# private /tmp stay writable). /etc as a whole, not only
+# NetworkManager/system-connections: the hostname change rewrites /etc/hosts
+# via a temp file in /etc, and the time sync runs "fake-hwclock save", which
+# writes /etc/fake-hwclock.data. /var/lib/smartfinch must exist before start
+# (226/NAMESPACE otherwise); every deploy path creates it.
+ProtectSystem=strict
+ReadWritePaths=/var/lib/smartfinch /etc
+
+[Install]
+WantedBy=multi-user.target

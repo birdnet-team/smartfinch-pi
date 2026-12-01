@@ -1,0 +1,93 @@
+/* Choice dialog (choiceDialog() in widgets.js): a modal <dialog> with a few
+   large answer buttons, e.g. what a trash button deletes. The <dialog> box
+   has no padding, so a click on it means "beside the card". */
+
+.choice-dialog {
+  width: calc(100% - 32px);
+  max-width: 440px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--elevation-3);
+}
+
+.choice-dialog::backdrop {
+  background: var(--color-background-scrim);
+}
+
+.choice-dialog-card {
+  padding: 24px;
+}
+
+.choice-dialog-title {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.choice-dialog-text {
+  margin: 0;
+  color: var(--color-text-subtle);
+  word-break: break-word;
+}
+
+.choice-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* One answer: label above, its consequence below, the whole card is the button. */
+.choice-option {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  text-align: left;
+}
+
+.choice-option:hover {
+  background: var(--color-background-hover);
+}
+
+.choice-option-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.choice-option-hint {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-subtle);
+}
+
+/* The irreversible answer reads red in its label and its frame. */
+.choice-option.is-danger {
+  border-color: var(--color-border-danger);
+}
+
+.choice-option.is-danger .choice-option-label {
+  color: var(--color-status-danger);
+}
+
+.choice-option.is-danger:hover {
+  background: var(--color-background-danger);
+}
+
+.choice-option.is-danger:hover .choice-option-label,
+.choice-option.is-danger:hover .choice-option-hint {
+  color: var(--color-on-background-danger);
+}
+
+.choice-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

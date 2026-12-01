@@ -1,0 +1,95 @@
+:root {
+  /* Tonal palettes (F-81 "Moos Farn"): a fern-green accent, warm beige
+     neutrals for the light scheme, warm dark neutrals for the dark scheme, a
+     sunflower highlight and status hues. Both schemes pick their roles from
+     these steps (color-semantic.css for light, theme-dark.css for dark).
+     The design is built in OKLCH: a palette keeps its hue (beige and night
+     about 80, fern about 140), the lightness follows fixed steps. Steps
+     marked "AA" (and darker) reach 4.5:1 on the light page; steps marked
+     "AA dark" (and lighter) reach 4.5:1 on the dark page. */
+
+  --color-black: #000000;
+  --color-white: #ffffff;
+
+  /* Beige: page, lines and text of the light scheme */
+  --color-gray-950: #191815;
+  --color-gray-900: #1d1c19;
+  --color-gray-700: #46443e;
+  --color-gray-600: #5c5a53; /* AA */
+  --color-gray-500: #77746c;
+  --color-gray-400: #8f8c83;
+  --color-gray-300: #c8c4b8;
+  --color-gray-250: #d6d1c3;
+  --color-gray-200: #e0dccf;
+  --color-gray-100: #e8e4d8;
+  --color-gray-50: #f6f4ee;
+
+  /* Night: warm dark neutrals of the dark scheme, a dark brown-gray in the
+     beige hue instead of a neutral gray */
+  --color-night-950: #15120f;
+  --color-night-850: #36322c;
+  --color-night-800: #3b362f;
+  --color-night-750: #49443d;
+  --color-night-600: #78726a;
+  --color-night-500: #8a8378;
+  --color-night-300: #aaa49a; /* AA dark */
+  --color-night-200: #c9c2b7;
+  --color-night-100: #e7e0d6;
+  --color-night-50: #f7f2ea;
+
+  /* Fern: one hue for both schemes, ordered by lightness. The light scheme
+     takes 50/100/200/250/300/500/600/650/700/900/950, the dark one
+     110/120/150/270/280/400/450/530/680/750/800. */
+  --color-accent-50: #edf4e8;
+  --color-accent-100: #d9ead1;
+  --color-accent-110: #cce2ca;
+  --color-accent-120: #c6e1ba;
+  --color-accent-150: #b1d7ad; /* AA dark */
+  --color-accent-200: #b6d5aa;
+  --color-accent-250: #b7d1aa;
+  --color-accent-270: #9bc098;
+  --color-accent-280: #93bf8f;
+  --color-accent-300: #93bc87;
+  --color-accent-400: #739c70;
+  --color-accent-450: #667d5a;
+  --color-accent-500: #527e4a;
+  --color-accent-530: #547651;
+  --color-accent-600: #3d653a; /* AA */
+  --color-accent-650: #375d34;
+  --color-accent-680: #3c543a;
+  --color-accent-700: #31522d;
+  --color-accent-750: #36452f;
+  --color-accent-800: #253524;
+  --color-accent-900: #1a2d17;
+  --color-accent-950: #1a2c17;
+
+  /* Sunflower: a fill for small highlights (new species, live), always
+     with dark text on it; 400 is the muted one of the dark scheme */
+  --color-sun-500: #f0bf43;
+  --color-sun-400: #e0b85c;
+  --color-sun-100: #fcefc4;
+
+  --color-green-900: #072711;
+  --color-green-800: #0c3a1c;
+  --color-green-700: #146c2e; /* AA */
+  --color-green-500: #1e8e3e;
+  --color-green-200: #a8dab5; /* AA dark */
+  --color-green-100: #c4eed0;
+  --color-green-50: #e6f4ea;
+
+  --color-yellow-900: #3d2800;
+  --color-yellow-800: #4a3400;
+  --color-yellow-700: #7a4f01; /* AA */
+  --color-yellow-500: #b06000;
+  --color-yellow-200: #fbd88c; /* AA dark */
+  --color-yellow-100: #feefc3;
+  --color-yellow-50: #fef7e0;
+
+  --color-red-900: #410e0b;
+  --color-red-800: #5c1a16;
+  --color-red-700: #b3261e; /* AA */
+  --color-red-500: #dc362e;
+  --color-red-200: #f2b8b5; /* AA dark */
+  --color-red-100: #f9dedc;
+  --color-red-50: #fcefee;
+}

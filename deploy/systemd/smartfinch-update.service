@@ -1,0 +1,22 @@
+[Unit]
+Description=Smartfinch Pi software update (swap, health check, rollback)
+# Started only by smartfinch.service when an update is installed from the UI
+# (F-39), never at boot: no [Install] section. smartfinch.service may not
+# write /opt (ProtectSystem=strict); it downloads and checks the new binary
+# into /var/lib/smartfinch/update, and this unit installs it: the running
+# binary is kept as /opt/smartfinch/smartfinch.old, the new one is renamed
+# over it, smartfinch.service restarts, and if the new version does not
+# answer /healthz within 90 s (and 15 s later), the old one is put back.
+# Result: /var/lib/smartfinch/update/status.json, journalctl -u smartfinch-update.
+
+[Service]
+Type=oneshot
+Environment=SMARTFINCH_UPDATE_DIR=/var/lib/smartfinch/update
+ExecStart=/opt/smartfinch/smartfinch apply-update
+# Two restarts with health checks; the service waits 10 min before it
+# considers a silent attempt over.
+TimeoutStartSec=5min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/smartfinch /var/lib/smartfinch

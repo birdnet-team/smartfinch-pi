@@ -1,0 +1,26 @@
+[Unit]
+Description=Smartfinch Pi settings protection reset from the boot partition
+# Forgotten settings password (F-72): put an empty file "smartfinch-reset"
+# (or "smartfinch-reset.txt", as Windows often names it) on the boot
+# partition of the SD card. At the next start this unit removes the file and
+# switches the protection off, before the app starts. smartfinch.service may
+# not write /boot (ProtectSystem=strict), so the removal runs here.
+# Result: journalctl -u smartfinch-reset.
+Before=smartfinch.service
+ConditionPathExists=|/boot/firmware/smartfinch-reset
+ConditionPathExists=|/boot/firmware/smartfinch-reset.txt
+ConditionPathExists=|/boot/smartfinch-reset
+ConditionPathExists=|/boot/smartfinch-reset.txt
+
+[Service]
+Type=oneshot
+Environment=SMARTFINCH_CONFIG=/var/lib/smartfinch/config.json
+ExecStart=/opt/smartfinch/smartfinch reset-protection
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+# "-": /boot/firmware exists only since Bookworm.
+ReadWritePaths=/var/lib/smartfinch -/boot/firmware -/boot
+
+[Install]
+WantedBy=multi-user.target

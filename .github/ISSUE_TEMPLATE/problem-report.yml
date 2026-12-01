@@ -1,0 +1,25 @@
+name: Problem report
+description: Something on your Smartfinch device does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Issues are public: please do not post names of people, addresses, Wi-Fi names or passwords.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead? Since when and how often?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Smartfinch report
+      description: |
+        In the app, open Settings → Feedback, click "Copy report" and paste it here.
+        The report holds technical details only; you can delete any line or section before posting.
+      render: text
+    validations:
+      required: false

@@ -1,0 +1,104 @@
+/* theme-dark.css — the dark scheme of "Moos Farn" (F-81). Not part of
+   main.css: the shells link it after main.css with a media attribute
+   (themeHead in ui.go), "(prefers-color-scheme: dark)" by default so it
+   follows the device, or "all" / "not all" when this browser chose dark or
+   light in the settings (F-57, static/app/theme.js). Only role tokens and
+   component aliases change; the palettes stay those of theme-light.css.
+   Every text role reaches 4.5:1 on every dark surface
+   (color_contrast_test.go).
+
+   Rules: the roles carry over instead of inverting. The accent turns light
+   (numbers, bars, active elements); tonal fills turn a muted dark tone with
+   a 1 px ring and light text in their hue. Neutrals keep the beige hue
+   (warm dark brown-gray). Yellow stays light and small; the highlight is
+   muted, the text warm white. Lines and fills stand out at least as much
+   as in the light scheme (about 1.4-1.8:1). */
+:root {
+  /* Native controls (scrollbars, date picker, audio player) go dark too. */
+  color-scheme: dark;
+
+  /* Accent: light fern on dark, a muted fill with a ring */
+  --color-accent: var(--color-accent-150);
+  --color-accent-strong: var(--color-accent-280);
+  --color-accent-soft: var(--color-accent-750);
+  --color-on-accent-soft: var(--color-accent-120);
+  --color-accent-soft-border: var(--color-accent-450);
+  --color-border-accent: var(--color-accent-150);
+
+  /* Text: warm white instead of pure white */
+  --color-text-emphasis: var(--color-night-50);
+  --color-text-primary: var(--color-night-100);
+  --color-text-subtle: var(--color-night-200);
+  --color-text-muted: var(--color-night-300);
+  --color-text-disabled: var(--color-night-600);
+  --color-text-on-accent: var(--color-night-950);
+
+  /* Icons */
+  --color-icon-muted: var(--color-night-300);
+  --color-icon-strong: var(--color-night-100);
+
+  /* Status: light hue for text and dots, dark container of the same hue */
+  --color-status-success: var(--color-green-200);
+  --color-background-success: var(--color-green-800);
+  --color-border-success: var(--color-green-700);
+
+  --color-status-warning: var(--color-yellow-200);
+  --color-status-warning-fill: var(--color-yellow-200);
+  --color-background-warning: var(--color-yellow-800);
+  --color-on-background-warning: var(--color-yellow-100);
+  --color-border-warning: var(--color-yellow-700);
+
+  --color-status-danger: var(--color-red-200);
+  --color-background-danger: var(--color-red-800);
+  --color-on-background-danger: var(--color-red-100);
+  --color-border-danger: var(--color-red-700);
+
+  --color-status-info: var(--color-accent-150);
+  --color-background-info: var(--color-accent-800);
+  --color-border-info: var(--color-accent-680);
+
+  /* Lines */
+  --color-border-default: var(--color-night-500);
+  --color-border-subtle: var(--color-night-800);
+  --color-border-input: var(--color-night-750);
+
+  /* Surfaces: cards, rows and the navigation bar lie on the page, as in
+     the light scheme; strong is the track */
+  --color-background-primary: var(--color-night-950);
+  --color-background-surface: var(--color-night-950);
+  --color-background-surface-subtle: var(--color-night-950);
+  --color-background-surface-strong: var(--color-night-850);
+  --color-background-header: var(--color-night-950);
+  --color-background-hover: rgba(231, 224, 214, 0.08);
+  --color-background-scrim: rgba(0, 0, 0, 0.6);
+
+  --color-background-disabled: rgba(231, 224, 214, 0.12);
+  --color-on-background-disabled: rgba(231, 224, 214, 0.38);
+
+  --color-shadow-key: rgba(0, 0, 0, 0.4);
+  --color-shadow-ambient: rgba(0, 0, 0, 0.25);
+
+  /* Component aliases: a night map with dark sea, and the chevron in the
+     dark --color-text-subtle (night-200) */
+  --color-map-sea: var(--color-accent-950);
+  --color-map-border: var(--color-night-600);
+  --color-map-water: var(--color-accent-700);
+  --color-highlight: var(--color-sun-400);
+  --color-on-highlight: var(--color-night-950);
+  --color-spark-day: #423726;
+  --color-spark-night: #18212c;
+  --color-chart-compare: var(--color-night-200);
+  /* Heatmap steps run from dark to light (L 0.31 to 0.89), so "more" stays
+     the stronger contrast against the dark page; step 1 sits just above
+     the page. Steps 4-6 carry the page color as text, steps 1-3 the
+     brightest warm white: the text color only reaches 3.9:1 on step 3. */
+  --color-heat-1: var(--color-accent-800);
+  --color-heat-2: var(--color-accent-680);
+  --color-heat-3: var(--color-accent-530);
+  --color-heat-4: var(--color-accent-400);
+  --color-heat-5: var(--color-accent-270);
+  --color-heat-6: var(--color-accent-110);
+  --color-on-heat-low: var(--color-night-50);
+  --color-on-heat-high: var(--color-night-950);
+  --image-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%23c9c2b7'/%3E%3C/svg%3E");
+}

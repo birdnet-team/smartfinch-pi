@@ -1,0 +1,13 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- Announces the Smartfinch web app via DNS-SD (F-55), so service browsers
+     list the device. avahi-daemon picks up new files in /etc/avahi/services
+     by itself. -->
+<service-group>
+  <name replace-wildcards="yes">Smartfinch Pi %h</name>
+  <service>
+    <type>_http._tcp</type>
+    <port>80</port>
+    <txt-record>path=/</txt-record>
+  </service>
+</service-group>

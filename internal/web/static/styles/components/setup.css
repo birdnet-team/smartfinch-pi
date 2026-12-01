@@ -1,0 +1,49 @@
+/* setup.css — the onboarding wizard (static/app/setup.js) inside the shared
+   app layout. The wizard reuses the settings' device/WLAN/hotspot panels. */
+
+.setup-content { max-width: 760px; width: 100%; margin: 0 auto; padding-bottom: 32px; }
+
+.setup-steps { list-style: none; display: flex; gap: 6px; margin: 8px 0 16px; padding: 0; overflow-x: auto; }
+.setup-step {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px 6px 6px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600;
+  color: var(--color-text-muted); background: var(--color-background-surface-strong);
+}
+.setup-step-number {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%; font-size: 12px;
+  background: var(--color-background-surface);
+}
+.setup-step-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setup-step.done .setup-step-number { background: var(--color-accent-soft); color: var(--color-on-accent-soft); }
+.setup-step.current { color: var(--color-on-accent-soft); background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent-soft-border); }
+.setup-step.current .setup-step-number { background: var(--color-accent); color: var(--color-text-on-accent); }
+@media (max-width: 640px) {
+  /* Small screens: numbers only, the current step keeps its label. */
+  .setup-step:not(.current) .setup-step-label { display: none; }
+  .setup-step:not(.current) { flex: none; padding-right: 6px; }
+}
+
+.setup-safe-mode { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; background: var(--color-background-surface-strong); color: var(--color-text-subtle); }
+
+.setup-step-title { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; outline: none; }
+.setup-intro { margin: 0 0 16px; color: var(--color-text-subtle); }
+.setup-overview { margin: 0 0 16px; padding-left: 22px; line-height: 1.7; }
+.setup-language { max-width: 260px; margin-bottom: 8px; }
+
+/* The shared panels sit inside the wizard card: no second frame or title. */
+.setup-body > .panel { border: 0; box-shadow: none; padding: 0; margin: 0; background: transparent; }
+.setup-body > .panel > .panel-title,
+.setup-body > .panel > .panel-subtitle { display: none; } /* the step intro says it */
+
+.setup-mic,
+.setup-identify { margin: 18px 0 8px; }
+.setup-mic-result { margin: 8px 0 0; font-size: 14px; }
+.setup-start { margin-top: 16px; font-weight: 600; }
+
+.setup-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border-subtle); }
+.setup-nav:only-child, .setup-nav > :only-child { margin-left: auto; }
+
+/* No navigation in setup mode: one column at every width. */
+body.setup-body-shell.app-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "content"; }
+body.setup-body-shell .content { padding-bottom: 32px; }

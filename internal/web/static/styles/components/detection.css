@@ -1,0 +1,188 @@
+/* detection.css — the reusable Detection component (F-81): one compact row
+   per detection that opens to the spectrogram player. Lists sit inside a
+   panel, so rows are separated by lines instead of drawn as cards: a line
+   above each row (F-81 divider style). */
+
+.detection-list { display: flex; flex-direction: column; }
+
+.detection-card {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  /* Long pages (50 per page) skip layout and paint of off-screen rows;
+     "auto" remembers each row's real height once it was rendered. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+.detection-card { border-top: 1px solid var(--color-border-subtle); }
+.detection-card.removing { opacity: 0; transform: scale(0.98); }
+
+/* Live rows (F-33): just streamed in via SSE, no DB id yet. */
+.detection-card.live { animation: detection-live-in 0.6s var(--ease); }
+@keyframes detection-live-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.live-badge {
+  display: inline-block; padding: 1px 8px; border-radius: var(--radius-full);
+  background: var(--color-highlight); color: var(--color-on-highlight);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+
+/* --- Row ------------------------------------------------------------------- */
+.detection-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; }
+
+.detection-play {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: var(--tap-target); height: var(--tap-target); padding: 0; border: 0; border-radius: 50%;
+  background: var(--color-accent-soft); color: var(--color-on-accent-soft); cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--color-accent-soft-border);
+  transition: background var(--motion-fast) var(--ease);
+}
+.detection-play:hover { background: var(--color-accent); color: var(--color-text-on-accent); }
+.detection-card.is-playing .detection-play { background: var(--color-accent); color: var(--color-text-on-accent); }
+.detection-play.is-empty { background: transparent; box-shadow: none; cursor: default; }
+.detection-play-icon { width: 20px; height: 20px; fill: currentColor; }
+
+.detection-title { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
+.detection-name {
+  margin: 0; overflow: hidden; font-family: var(--font-sans); font-size-adjust: none; font-size: 16px; font-weight: 650; line-height: 1.3;
+  color: var(--color-text-emphasis); text-overflow: ellipsis; white-space: nowrap;
+}
+.detection-name-link { color: inherit; text-decoration: none; }
+.detection-name-link:hover { text-decoration: underline; }
+.detection-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.detection-latin { overflow: hidden; font-size: 13px; font-style: italic; color: var(--color-text-muted); text-overflow: ellipsis; white-space: nowrap; }
+
+/* Non-bird animal group (mammal, insect, amphibian) — opt-in in the settings. */
+.group-badge {
+  display: inline-block; padding: 1px 8px; border-radius: var(--radius-xs);
+  background: var(--color-background-surface-strong); color: var(--color-text-subtle);
+  font-size: 11px; font-weight: 700;
+}
+
+/* Small preview of the spectrogram: shows at a glance what was heard. */
+.detection-preview {
+  flex: none; width: 96px; height: 32px; overflow: hidden;
+  border-radius: var(--radius-xs); background: var(--color-spectrogram-bg);
+}
+.spectrogram-img { display: block; width: 100%; height: 100%; object-fit: fill; }
+
+/* Three bars, as many filled as the level; the percentage next to them. */
+.detection-confidence { display: inline-flex; flex: none; align-items: center; gap: 6px; cursor: help; }
+.confidence-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.confidence-bars > span { width: 4px; border-radius: 1px; background: var(--color-border-default); }
+.confidence-bars > span:nth-child(1) { height: 6px; }
+.confidence-bars > span:nth-child(2) { height: 10px; }
+.confidence-bars > span:nth-child(3) { height: 14px; }
+.level-1 .confidence-bars > span:nth-child(-n+1) { background: var(--color-text-muted); }
+.level-2 .confidence-bars > span:nth-child(-n+2) { background: var(--color-status-warning-fill); }
+.level-3 .confidence-bars > span { background: var(--color-accent); }
+.confidence-percent { min-width: 4ch; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-subtle); text-align: right; }
+
+.detection-time { flex: none; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted); white-space: nowrap; }
+
+.detection-expand {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: var(--tap-target); height: var(--tap-target); padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--color-icon-muted); cursor: pointer;
+}
+.detection-expand:hover { background: var(--color-background-hover); color: var(--color-icon-strong); }
+.detection-expand-icon {
+  width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--motion) var(--ease);
+}
+.detection-card.is-open .detection-expand-icon { transform: rotate(180deg); }
+
+/* --- Opened part ----------------------------------------------------------- */
+.detection-panel { display: flex; flex-direction: column; gap: 10px; padding: 0 0 14px 56px; }
+.detection-panel[hidden] { display: none; }
+.detection-noaudio { margin: 0; font-size: 13px; font-style: italic; color: var(--color-text-muted); }
+.spectrogram-fallback { padding: 0 10px; font-size: 13px; font-style: italic; color: var(--color-spectrogram-text); }
+
+/* Spectrogram player: the dark image on the page is the seek bar; the
+   range input lies transparent over it and takes clicks, drags and the
+   keyboard. */
+.player { display: flex; align-items: flex-start; gap: 12px; padding: 4px 0; }
+.player-controls { display: flex; flex: none; flex-direction: column; align-items: center; gap: 6px; padding-top: 18px; }
+.player-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tap-target); height: var(--tap-target); padding: 0; border: 0; border-radius: 50%;
+  background: var(--color-accent); color: var(--color-text-on-accent); cursor: pointer;
+}
+.player-toggle:hover { background: var(--color-accent-strong); }
+.player-icon { width: 20px; height: 20px; fill: currentColor; }
+.player-clock { font-family: var(--font-mono); font-size: 12px; color: var(--color-text-subtle); }
+
+.player-track { display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; min-width: 0; }
+.player-stage {
+  position: relative; height: 96px; overflow: hidden;
+  border-radius: var(--radius-sm); background: var(--color-spectrogram-bg);
+}
+.player-stage:has(.player-seek:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.player-image { position: absolute; inset: 0; display: flex; align-items: center; }
+.player-khz {
+  position: absolute; top: 4px; left: 6px; pointer-events: none;
+  font-family: var(--font-mono); font-size: 10px; color: var(--color-spectrogram-text);
+}
+.player-played { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--color-playhead); opacity: 0.14; pointer-events: none; }
+.player-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--color-playhead); pointer-events: none; }
+.player-seek {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  opacity: 0; cursor: pointer; appearance: none;
+}
+.player-scale { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--color-text-muted); }
+
+.detection-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.detection-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 12px; }
+.detection-meta-item { display: flex; gap: 6px; }
+.detection-meta dt { color: var(--color-text-muted); }
+.detection-meta dd { margin: 0; color: var(--color-text-subtle); word-break: break-word; }
+
+.detection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+/* A failed delete or block (F-26), in place of a native alert(). */
+.detection-action-error { flex-basis: 100%; margin: 4px 0 0; font-size: 13px; color: var(--color-status-danger); }
+
+/* Round trash button; what happens (delete or block) is asked in
+   choiceDialog(). */
+.detection-delete {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; padding: 0; color: var(--color-status-danger);
+}
+.detection-delete-icon {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* Tonal pill link to the species article. */
+.detection-info-link {
+  display: inline-flex; align-items: center; width: fit-content; min-height: 36px; padding: 6px 14px;
+  border-radius: var(--radius-full); background: var(--color-accent-soft); color: var(--color-on-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--color-accent-soft-border);
+  font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.detection-info-link:hover { background: var(--color-accent); color: var(--color-text-on-accent); }
+
+/* Phones: the preview gives way to the name; percentage and time stack on
+   the right; the opened part uses the whole width. */
+@media (max-width: 599px) {
+  .detection-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "play title conf expand" "play title time expand";
+    align-items: center; gap: 2px 8px;
+  }
+  .detection-play { grid-area: play; }
+  .detection-play.is-empty { display: none; }
+  .detection-title { grid-area: title; }
+  .detection-confidence { grid-area: conf; justify-self: end; }
+  .detection-time { grid-area: time; justify-self: end; font-size: 12px; }
+  .detection-expand { grid-area: expand; }
+  .detection-preview { display: none; }
+  .detection-panel { padding-left: 0; }
+  .player { gap: 8px; }
+  .player-stage { height: 80px; }
+}
+
+/* Projector preset ("Display only / projector"): readable from the back row. */
+body[data-preset="display"] .detection-name { font-size: 24px; }
+body[data-preset="display"] .detection-latin { font-size: 16px; }
+body[data-preset="display"] .detection-time,
+body[data-preset="display"] .confidence-percent { font-size: 17px; }

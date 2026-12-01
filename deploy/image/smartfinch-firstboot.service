@@ -1,0 +1,17 @@
+[Unit]
+Description=Smartfinch first boot setup (WLAN on, host tuning)
+# Before the app writes the hotspot profile, and swap before the sidecar loads
+# its model. NetworkManager must run: the WLAN is switched on through nmcli.
+Before=smartfinch.service birdnet-server.service
+After=local-fs.target systemd-rfkill.service NetworkManager.service
+Wants=NetworkManager.service
+ConditionPathExists=/opt/smartfinch/tune-host.sh
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/smartfinch-firstboot
+# Once per device: the unit removes itself from the boot.
+ExecStart=/usr/bin/systemctl disable smartfinch-firstboot.service
+
+[Install]
+WantedBy=multi-user.target

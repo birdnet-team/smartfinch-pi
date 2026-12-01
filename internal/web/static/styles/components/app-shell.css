@@ -1,0 +1,198 @@
+/* app-shell.css — responsive navigation layout for the normal-mode SPA.
+   Mobile-first: top app bar + Material 3 navigation bar at the bottom.
+   >=1024px (F-81): a row of text tabs under the app bar, the active page
+   underlined; no bottom bar. Bar, tabs and content share one left edge.
+   Solid surfaces instead of backdrop blur: blur repaints on every scroll
+   frame and is slow on older tablets. */
+
+.app-body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "bar" "content";
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+}
+
+.skip-link {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  padding: 10px 16px; border-radius: 0 0 var(--radius-sm) 0;
+  background: var(--color-accent); color: var(--color-text-on-accent); font-weight: 600;
+}
+.skip-link:focus { left: 0; }
+
+/* --- Top app bar --------------------------------------------------------- */
+.app-bar {
+  grid-area: bar;
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 12px;
+  min-height: var(--app-bar-height);
+  padding: 8px 16px;
+  background: var(--color-background-header);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+/* Lifted state once the page scrolls (scroll-driven, opacity only, so it
+   stays on the compositor). Browsers without support keep the flat bar. */
+.app-bar::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--color-background-surface-subtle);
+  box-shadow: 0 1px 0 var(--color-border-subtle);
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .app-bar::after {
+    animation: app-bar-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 24px;
+  }
+}
+@keyframes app-bar-lift { to { opacity: 1; } }
+
+.app-bar .brand { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--font-logo); font-size-adjust: 0.5; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--color-text-emphasis); }
+.app-bar .brand img { width: 28px; height: 28px; flex: none; }
+.app-bar-status { margin-left: auto; }
+/* Icon link to the settings when the preset hides them from the menu
+   (projector preset, F-45); on the settings page it leads back. */
+.app-bar-shortcut a {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  transition: background-color var(--motion-fast) var(--ease);
+}
+.app-bar-shortcut a:hover { background: var(--color-background-hover); color: var(--color-text-primary); }
+
+/* The bottom bar already lists every page on small screens; a second menu
+   (hamburger + drawer) with the same entries only added noise. */
+.nav-toggle {
+  display: none;
+  color: var(--color-text-primary);
+}
+.nav-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.app-scrim { position: fixed; inset: 0; z-index: 40; border: 0; background: var(--color-background-scrim); }
+
+/* --- Sidebar (navigation rail, wide screens only) ------------------------ */
+.sidebar { display: none; }
+
+.nav-section-title { margin: 4px 16px 12px; font-size: 14px; font-weight: 600; color: var(--color-text-muted); }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 52px; padding: 0 16px; margin-bottom: 4px; border-radius: var(--radius-full);
+  color: var(--color-text-subtle); text-decoration: none; font-weight: 600;
+  transition: background-color var(--motion-fast) var(--ease);
+}
+.nav-item:hover { background: var(--color-background-hover); }
+.nav-item.active { background: var(--color-accent-soft); color: var(--color-on-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent-soft-border); font-weight: 700; }
+.nav-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* --- Content ------------------------------------------------------------- */
+.content {
+  grid-area: content;
+  width: 100%; max-width: 1160px; margin: 0 auto; min-width: 0;
+  padding: 8px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  outline: none;
+}
+
+/* --- Navigation bar (small screens) -------------------------------------- */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex; justify-content: space-around;
+  padding: 10px 4px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--color-background-primary);
+  border-top: 1px solid var(--color-border-subtle);
+}
+.bottom-nav .nav-item {
+  flex: 1 1 0; flex-direction: column; justify-content: flex-start; gap: 4px;
+  min-height: 0; min-width: 0; padding: 0 2px; margin: 0; border-radius: 0;
+  font-size: 12px; font-weight: 600; color: var(--color-text-subtle);
+}
+.bottom-nav .nav-item:hover,
+.bottom-nav .nav-item.active { background: none; box-shadow: none; }
+.bottom-nav .nav-item.active { color: var(--color-text-emphasis); font-weight: 700; }
+/* Active indicator: a pill behind the icon. */
+.bottom-nav .nav-icon {
+  width: 64px; height: 32px; padding: 4px 20px; border-radius: var(--radius-full);
+  transition: background-color var(--motion) var(--ease);
+}
+.bottom-nav .nav-item:hover .nav-icon { background: var(--color-background-hover); }
+.bottom-nav .nav-item.active .nav-icon { background: var(--color-accent-soft); color: var(--color-on-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent-soft-border); }
+.bottom-nav .nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bottom-nav .nav-section-title { display: none; }
+/* Five pages on a 360 px phone: at 12 px the German "Einstellungen" (Settings) needs 73 px but an
+   item gets 66, so narrow phones use 11 px and no side padding. Bold (the
+   active page) needs 76 px in Segoe UI; with padding an item reaches that
+   only from 420 px, hence the breakpoint there. */
+@media (max-width: 419px) {
+  .bottom-nav { padding-left: 0; padding-right: 0; }
+  .bottom-nav .nav-item { padding: 0 1px; font-size: 11px; }
+}
+/* The body webfonts (F-82) run wider than the system face: bold
+   "Einstellungen" needs up to 82 px at 12 px (Lexend, Noto Sans) but an item
+   gets 74 at 400 px width, 70 at 360. One step smaller and slightly tighter
+   keeps all five labels whole. */
+:root:not([data-body-font="system"]) .bottom-nav .nav-item { font-size: 11px; letter-spacing: -0.02em; }
+@media (max-width: 399px) {
+  :root:not([data-body-font="system"]) .bottom-nav .nav-item { font-size: 10.5px; }
+}
+
+/* --- Status chip --------------------------------------------------------- */
+.status-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 32px; padding: 4px 12px; border-radius: var(--radius-full);
+  background: transparent; color: var(--color-text-muted);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+.status-chip .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--color-text-disabled); }
+/* Listening is the normal state: a quiet line with the accent dot. */
+.status-chip.running { color: var(--color-text-muted); }
+.status-chip.running .dot { background: var(--color-accent); }
+.status-chip.error { background: var(--color-background-danger); color: var(--color-status-danger); }
+.status-chip.error .dot { background: var(--color-status-danger); }
+.status-chip.loading .dot { background: var(--color-status-warning); animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* --- Breakpoints --------------------------------------------------------- */
+@media (min-width: 1024px) {
+  /* Bar, tabs and content start at the same x: the content column is
+     centred at --content-max with 32 px padding. */
+  .app-body {
+    --content-max: 1160px;
+    --shell-inline: max(32px, calc((100% - var(--content-max)) / 2 + 32px));
+    grid-template-areas: "bar" "sidebar" "content";
+    grid-template-rows: auto auto 1fr;
+  }
+  .app-bar { padding: 8px var(--shell-inline); }
+  /* Text tabs; sticky under the bar so the pages stay in reach on long
+     pages (settings). */
+  .sidebar {
+    display: flex; grid-area: sidebar; align-items: stretch; gap: 4px 24px;
+    position: sticky; top: var(--app-bar-height); z-index: 29;
+    padding: 0 var(--shell-inline);
+    background: var(--color-background-header);
+    border-bottom: 1px solid var(--color-border-subtle);
+    overflow-x: auto;
+  }
+  .sidebar .nav-section-title, .sidebar .nav-icon { display: none; }
+  .sidebar .nav-item {
+    flex: none; min-height: 48px; margin: 0; padding: 0; border-radius: 0;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    color: var(--color-text-muted); font-weight: 500;
+  }
+  .sidebar .nav-item:hover { background: none; color: var(--color-text-primary); }
+  .sidebar .nav-item.active {
+    background: none; box-shadow: none; border-bottom-color: var(--color-text-emphasis);
+    color: var(--color-text-emphasis); font-weight: 600;
+  }
+  .bottom-nav, .nav-toggle, .app-scrim { display: none !important; }
+  .content { max-width: var(--content-max); padding: 28px 32px 48px; }
+}
+/* One visible page (projector preset): no navigation at all. */
+body.single-page .sidebar,
+body.single-page .bottom-nav,
+body.single-page .app-scrim { display: none !important; }
+body.single-page .content { padding-bottom: 24px; }
+@media (min-width: 1024px) {
+  body.single-page.app-body { grid-template-rows: auto 1fr; grid-template-areas: "bar" "content"; }
+}
