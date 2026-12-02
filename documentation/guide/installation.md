@@ -11,7 +11,7 @@ There are two ways to install Smartfinch. Both end in the same setup wizard ([Fi
 | You need | A computer with an SD card reader and Raspberry Pi Imager | A Pi with Raspberry Pi OS (Bookworm or newer), SSH access and internet |
 | Terminal | Not needed | One command |
 | Internet on site | Not needed | Needed during the installation |
-| Pi models | Zero 2 W, 3, 4, 5 (64-bit only) | Zero 2 W, 3, 4, 5 (64-bit or 32-bit system) |
+| Pi models | Zero 2 W, 3, 4, 5 (64-bit only) | Zero 2 W, 3, 4, 5 (64-bit system; 32-bit only with Bookworm) |
 | Later updates | App updates through the settings; some updates need SSH (see [Updating](updating.md)) | App updates through the settings, everything else with the same command |
 | Good for | Most people; preparing several stations | People who use SSH anyway; a Pi that already runs Raspberry Pi OS |
 
@@ -43,7 +43,10 @@ The first start takes a few minutes: the Pi expands the file system and prepares
 
 ## Way 2: install command
 
-You need a Pi with Raspberry Pi OS Bookworm or newer (Lite is enough, 64-bit or 32-bit), internet on the Pi and an SSH connection to it. Raspberry Pi Imager sets up user, SSH and Wi-Fi for a fresh Raspberry Pi OS in the customisation step.
+You need a Pi with Raspberry Pi OS (Lite is enough), internet on the Pi and an SSH connection to it. Raspberry Pi Imager sets up user, SSH and Wi-Fi for a fresh Raspberry Pi OS in the customisation step.
+
+- **64-bit Raspberry Pi OS, Bookworm or newer:** recommended; the SD image uses it too.
+- **32-bit Raspberry Pi OS:** only the older Bookworm version ("Legacy" in Imager). On the current 32-bit version (Trixie), BirdNET cannot be installed; the command stops right at the start with "32-bit Raspberry Pi OS with Python 3.13 … is not supported" and changes nothing. Flash the 64-bit version instead.
 
 1. Log in: `ssh <user>@<hostname>.local`, for example `ssh admin@raspberrypi.local`.
 2. Run the install command. For a stable release:

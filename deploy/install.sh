@@ -1,6 +1,7 @@
 #!/bin/sh
 # Smartfinch Pi installer and updater (F-71). On a fresh Raspberry Pi OS
-# (Bookworm or newer, 64 or 32 bit) one command installs everything:
+# (64 bit: Bookworm or newer; 32 bit: Bookworm only) one command installs
+# everything:
 #
 #   curl -fsSL https://github.com/birdnet-team/smartfinch-pi/releases/latest/download/install.sh | sudo sh
 #
@@ -60,6 +61,18 @@ detect_arch() {
 require_os() {
   command -v systemctl >/dev/null 2>&1 || die "systemd not found - needs Raspberry Pi OS Bookworm or newer"
   command -v nmcli >/dev/null 2>&1 || die "NetworkManager (nmcli) not found - needs Raspberry Pi OS Bookworm or newer"
+}
+
+# require_runtime <arch>: the BirdNET sidecar needs a TFLite runtime from PyPI.
+# tflite-runtime has 32-bit (armv7l) wheels only up to Python 3.11 (Bookworm),
+# its successor ai-edge-litert only 64-bit ones, so 32-bit Trixie (Python 3.13)
+# has none. Stop before anything is installed instead of halfway in pip with
+# the app already running. install-birdnet.sh checks the same.
+require_runtime() {
+  [ "$1" = "armv7" ] || return 0
+  if python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
+    die "32-bit Raspberry Pi OS with $(python3 -V 2>&1) is not supported: the BirdNET runtime has no 32-bit build for Python 3.12 or newer (Trixie). Use 64-bit Raspberry Pi OS, or 32-bit Bookworm"
+  fi
 }
 
 install_packages() {
@@ -122,6 +135,7 @@ main() {
 
   arch=$(detect_arch)
   require_os
+  require_runtime "$arch"
   say "Smartfinch $version for $arch"
   install_packages
 

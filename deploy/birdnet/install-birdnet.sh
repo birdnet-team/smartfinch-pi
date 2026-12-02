@@ -19,6 +19,14 @@ if [ "$(id -u)" -ne 0 ]; then
   exit 1
 fi
 
+# No TFLite runtime for 32-bit with Python 3.12 or newer (Trixie): see the
+# pip step below. Fail before anything is installed, with a clear reason.
+if [ "$(dpkg --print-architecture 2>/dev/null || true)" = "armhf" ] &&
+  python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
+  echo "32-bit Raspberry Pi OS with $(python3 -V 2>&1) is not supported: the BirdNET runtime has no 32-bit build for Python 3.12 or newer (Trixie). Use 64-bit Raspberry Pi OS, or 32-bit Bookworm." >&2
+  exit 1
+fi
+
 model_src="${1:-/tmp/birdnet-model}"
 if [ ! -f "$model_src/audio-model-fp16.tflite" ]; then
   echo "Model not found: $model_src/audio-model-fp16.tflite" >&2
@@ -59,9 +67,10 @@ if [ ! -x "$base/venv/bin/python3" ]; then
 fi
 "$base/venv/bin/pip" install --upgrade pip >/dev/null
 # tflite-runtime ships wheels only up to Python 3.11 (Raspberry Pi OS
-# Bookworm). Newer OS releases (Trixie: Python 3.13) need its successor
-# ai-edge-litert. The numpy<2 pin only matters for tflite-runtime, which was
-# built against numpy 1.x.
+# Bookworm), for aarch64 and armv7l. Newer OS releases (Trixie: Python 3.13)
+# need its successor ai-edge-litert, which is aarch64 only (checked above).
+# The numpy<2 pin only matters for tflite-runtime, which was built against
+# numpy 1.x.
 if "$base/venv/bin/python3" -c 'import sys; sys.exit(sys.version_info < (3, 12))'; then
   "$base/venv/bin/pip" install numpy "ai-edge-litert==2.2.0"
 else

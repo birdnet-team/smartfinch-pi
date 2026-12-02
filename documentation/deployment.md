@@ -14,7 +14,7 @@ curl -fsSL https://github.com/birdnet-team/smartfinch-pi/releases/latest/downloa
 
 `deploy/install.sh` (pinned to its version and repo in the release) does the following:
 
-1. Checks architecture and system: `dpkg --print-architecture` `arm64` → binary `smartfinch-linux-arm64`, `armhf` → `smartfinch-linux-armv7`; ARMv6 (Pi 1, Zero, Zero W) is rejected. Without `systemctl` or `nmcli` it aborts (installing NetworkManager afterwards could cut the SSH connection).
+1. Checks architecture and system: `dpkg --print-architecture` `arm64` → binary `smartfinch-linux-arm64`, `armhf` → `smartfinch-linux-armv7`; ARMv6 (Pi 1, Zero, Zero W) is rejected. Without `systemctl` or `nmcli` it aborts (installing NetworkManager afterwards could cut the SSH connection). `armhf` with Python ≥ 3.12 (32-bit Trixie) is rejected before anything is installed: there is no 32-bit TFLite runtime for it (see "BirdNET sidecar"); `install-birdnet.sh` checks the same.
 2. Installs missing packages: `python3-venv`, `iw`, `wireless-tools`, `alsa-utils`, `avahi-daemon`, `avahi-utils` (`avahi-publish` for the web name, F-55), `dnsmasq-base` (DHCP and captive portal DNS in the hotspot, F-02), `fake-hwclock`.
 3. Downloads `SHA256SUMS`, the binary, `smartfinch-deploy.tar.gz` and `birdnet-model-v2.4.tar.gz` of this release to `/var/tmp` (not `/tmp`: a small tmpfs on Trixie) and aborts on a checksum mismatch.
 4. Host tuning once (see below), then `install-smartfinch.sh` (app, unit, `/opt/smartfinch/tune-host.sh`, Avahi service and captive portal DNS, see "Reachability") and `install-birdnet.sh` (venv, model, labels, unit); both run with `SMARTFINCH_TUNE_HOST=0`. The `pip install` takes several minutes on the Zero 2 W; the wizard is reachable before that.
@@ -202,8 +202,8 @@ ssh admin@raspberrypi.local 'sudo sh /tmp/birdnet-deploy/install-birdnet.sh /tmp
 
 The script sets up `/opt/smartfinch/birdnet/` incl. venv and `birdnet-server.service`. TFLite runtime depending on the Pi's Python version:
 
-- Python ≤ 3.11 (Raspberry Pi OS Bookworm): `numpy<2` + `tflite-runtime`.
-- Python ≥ 3.12 (Raspberry Pi OS Trixie: 3.13): `numpy` + `ai-edge-litert==2.2.0` – `tflite-runtime` has no aarch64 wheels for it. Needs noticeably more RAM than `tflite-runtime`; after the installation check `systemctl status birdnet-server` (line `Memory: … (max: 280M)`) and raise `MemoryMax` in the unit on OOM kills.
+- Python ≤ 3.11 (Raspberry Pi OS Bookworm): `numpy<2` + `tflite-runtime` (wheels for aarch64 and armv7l).
+- Python ≥ 3.12 (Raspberry Pi OS Trixie: 3.13): `numpy` + `ai-edge-litert==2.2.0` – `tflite-runtime` has no wheels for it. `ai-edge-litert` has aarch64 wheels only, so 32-bit Trixie (`armhf`) has no TFLite runtime; the script stops there before it installs anything. Needs noticeably more RAM than `tflite-runtime`; after the installation check `systemctl status birdnet-server` (line `Memory: … (max: 280M)`) and raise `MemoryMax` in the unit on OOM kills.
 
 ## Host tuning: swap, Wi-Fi power saving, Wi-Fi watchdog
 
