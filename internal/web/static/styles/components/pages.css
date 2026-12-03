@@ -85,6 +85,11 @@
   color: var(--color-on-background-warning); background: var(--color-background-warning);
 }
 .field-warn[hidden] { display: none; }
+/* Options that may still change (protection levels, presets): asks for feedback. */
+.preview-note {
+  margin: 0 0 14px; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px;
+  color: var(--color-text-primary); background: var(--color-background-info);
+}
 .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .form-msg { min-height: 18px; margin-top: 8px; font-size: 14px; }
 .form-msg.ok { color: var(--color-status-success); }

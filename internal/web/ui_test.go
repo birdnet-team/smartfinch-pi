@@ -156,6 +156,40 @@ func TestAppShellKeepsSettingsInReach(t *testing.T) {
 	}
 }
 
+// Protection levels (F-72) and presets (F-45) are not final: both panels
+// carry the note that asks for feedback, and the note links to that tab.
+func TestUnfinishedOptionsAskForFeedback(t *testing.T) {
+	raw, err := fs.ReadFile(appAssets, "static/app/pages/settings.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A Windows checkout with core.autocrlf has CRLF line endings.
+	src := strings.ReplaceAll(string(raw), "\r\n", "\n")
+	body := func(name string) string {
+		start := strings.Index(src, "function "+name+"(")
+		if start < 0 {
+			t.Fatalf("settings.js has no function %s", name)
+		}
+		rest := src[start:]
+		end := strings.Index(rest, "\n}\n")
+		if end < 0 {
+			t.Fatalf("function %s has no end", name)
+		}
+		return rest[:end]
+	}
+	for _, name := range []string{"buildLevelChoice", "loadPresetPanel"} {
+		if !strings.Contains(body(name), "previewNote()") {
+			t.Errorf("%s does not show previewNote()", name)
+		}
+	}
+	note := body("previewNote")
+	for _, want := range []string{`t("settings.preview.note")`, `t("settings.preview.link")`, `"#/settings?tab=feedback"`} {
+		if !strings.Contains(note, want) {
+			t.Errorf("previewNote is missing %s", want)
+		}
+	}
+}
+
 // The "Done" notice of the captive portal (F-02) sits above the wizard and
 // above every app page, and reloads after the click so the system's login
 // window checks again.

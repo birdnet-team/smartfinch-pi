@@ -239,6 +239,8 @@
   "settings.preset.apply": "Preset anwenden",
   "settings.preset.active": "Aktiv",
   "settings.preset.too_new": "Dieses Preset stammt aus einer neueren Version und kann hier nicht geladen werden.",
+  "settings.preview.note": "Noch nicht ausgereift: Diese Option wird noch weiterentwickelt und kann sich in einer späteren Version ändern. Rückmeldungen dazu sind erwünscht.",
+  "settings.preview.link": "Feedback geben",
   "preset.full": "Vollansicht",
   "preset.full.desc": "Alle Seiten sichtbar, mit Link „Mehr über diese Art“ – das Standard-Preset.",
   "preset.research": "Selbst recherchieren",

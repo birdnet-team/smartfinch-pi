@@ -239,6 +239,8 @@
   "settings.preset.apply": "Apply preset",
   "settings.preset.active": "Active",
   "settings.preset.too_new": "This preset comes from a newer version and cannot be loaded here.",
+  "settings.preview.note": "Not finished yet: this option is still being developed and may change in a later version. Feedback on it is welcome.",
+  "settings.preview.link": "Give feedback",
   "preset.full": "Full view",
   "preset.full.desc": "All pages visible, with a “More about this species” link – the default preset.",
   "preset.research": "Research yourself",

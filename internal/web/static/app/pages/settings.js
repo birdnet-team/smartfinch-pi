@@ -376,6 +376,7 @@ function buildLevelChoice(level, customAreas) {
   return {
     element: h("div", { class: "protection-choice" }, [
       h("h4", { class: "form-subhead", text: t("settings.protection.title") }),
+      previewNote(),
       h("div", { class: "preset-list", role: "radiogroup", "aria-label": t("settings.protection.title") }, options),
       h("p", { class: "field-hint", text: t("settings.protection.always") }),
     ]),
@@ -384,6 +385,15 @@ function buildLevelChoice(level, customAreas) {
       return { level: chosen, customAreas: AREA_LIST.filter((area) => areaBoxes[area].checked) };
     },
   };
+}
+
+// previewNote marks an option whose behaviour may still change (protection
+// levels, presets) and asks for feedback on it, with a link to the Feedback tab.
+function previewNote() {
+  return h("p", { class: "preview-note" }, [
+    t("settings.preview.note") + " ",
+    h("a", { href: "#/settings?tab=feedback", text: t("settings.preview.link") }),
+  ]);
 }
 
 const TAB_IDS = ["general", "device", "network", "security", "analysis", "feedback"];
@@ -1053,6 +1063,7 @@ async function loadPresetPanel(host) {
   });
 
   clear(host).append(
+    previewNote(),
     h("div", { class: "preset-list" }, options.map((o) => o.label)),
     msg,
     h("div", { class: "form-actions" }, applyBtn),

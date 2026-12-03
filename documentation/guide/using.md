@@ -44,6 +44,8 @@ With the station's location (Settings → General → "Location"), BirdNET estim
 
 A preset decides what the station shows: Settings → General → "Preset (project configuration)" → "Apply preset".
 
+Presets are not finished yet: which presets exist and what they show or hide may change in a later version. Feedback on them is welcome ("Give feedback" above the list, or Settings → Feedback).
+
 | Preset | For |
 |---|---|
 | Full view | Everything visible, with a link "More about this species" (Wikipedia). The default. |
@@ -79,6 +81,8 @@ The **protection level** decides what is possible without signing in:
 | Standard | Enter the weather and check the device (system status, microphone test). The default. |
 | Research | Weather, device check, trying out the analysis (start/pause, animal groups, tuning, species lists) and deleting detections. |
 | Custom | Each of these areas separately. |
+
+The protection levels are not finished yet: the levels and what they leave open may change in a later version; the settings password itself is not affected. Feedback on the levels is welcome ("Give feedback" above the levels, or Settings → Feedback).
 
 Always protected, whatever the level: network, security, language, preset, weather on/off, location, time, storage, update, restart, initial setup and error log. Viewing detections, playing recordings and switching light/dark always stay open.
 
