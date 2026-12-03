@@ -18,7 +18,7 @@ Raspberry Pi Zero 2 W as the minimum; Pi 4 or 5 when many people connect at the 
 
 ## Status
 
-Pre-release: so far there are only release candidates. Several features are not yet verified on real devices, and detections cannot be exported yet. Details: [project status and limits](documentation/guide/README.md#project-status-and-limits).
+Early stage: stable releases exist since v0.1.0 (December 2026), but several features are not yet verified on real devices, and detections cannot be exported yet. Details: [project status and limits](documentation/guide/README.md#project-status-and-limits).
 
 ## Guide
 
@@ -32,7 +32,7 @@ Flash the SD image from the [releases](https://github.com/birdnet-team/smartfinc
 curl -fsSL https://github.com/birdnet-team/smartfinch-pi/releases/latest/download/install.sh | sudo sh
 ```
 
-As long as there are only pre-releases, `latest` finds nothing; use the command from the notes of the newest pre-release. Step by step: [guide/installation.md](documentation/guide/installation.md).
+The command installs the newest stable release; running it again updates and keeps the data. Step by step: [guide/installation.md](documentation/guide/installation.md).
 
 ## Development
 

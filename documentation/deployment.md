@@ -76,7 +76,7 @@ The BirdNET model is not in Git. `fetch-model.sh` downloads `BirdNET_v2.4_tflite
 
 ## Update through the UI (F-39)
 
-Settings → Device → "Software update". Not verified on hardware. The Pi asks GitHub only at the push of a button ("Check for updates") and only for stable releases (`releases/latest`); as long as there are only pre-releases, the UI reports "No version has been released yet."
+Settings → Device → "Software update". Not verified on hardware. The Pi asks GitHub only at the push of a button ("Check for updates") and only for stable releases (`releases/latest`); a repository without a stable release makes the UI report "No version has been released yet." The first stable release is `v0.1.0`.
 
 1. **Service** (`smartfinch.service`, must not write to `/opt`): downloads `smartfinch-linux-<arch>` and `SHA256SUMS` of the offered tag to `SMARTFINCH_UPDATE_DIR` (`/var/lib/smartfinch/update`), checks SHA-256, writes `smartfinch.new` and `pending.json` and runs `systemctl start --no-block smartfinch-update.service`.
 2. **Update unit** (`smartfinch-update.service`, oneshot, root, writes only `/opt/smartfinch` and `/var/lib/smartfinch`, without `[Install]`, so it never starts at boot): runs the installed binary as `smartfinch apply-update`. It deletes `pending.json` immediately (one attempt per download), copies with a repeated checksum to `/opt/smartfinch/smartfinch.new`, keeps the previous binary as `/opt/smartfinch/smartfinch.old`, renames the new one over `smartfinch` (atomically) and restarts `smartfinch.service`.

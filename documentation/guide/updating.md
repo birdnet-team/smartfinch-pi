@@ -17,7 +17,7 @@ There are two ways to update a station. Both keep the settings, detections and r
 3. If a new version is shown, tap **"Install version …"**. "What's new? ↗" shows the release notes.
 4. The software restarts. The page is unreachable for a moment and detection pauses for about one to two minutes. If the new version does not start, the previous one comes back by itself.
 
-The panel shows the installed version and the result of the last update. The station asks GitHub only for stable releases. As long as there are only pre-releases, it reports "No version has been released yet."; install a pre-release with the install command instead.
+The panel shows the installed version and the result of the last update. The station asks GitHub only for stable releases; install a pre-release with the install command instead.
 
 Stations with version `v0.1.0-rc1`, `rc2` or `rc3` look for updates at the project's old address and never find a newer version through the settings. Update them once with the install command; after that, the settings find new versions again.
 

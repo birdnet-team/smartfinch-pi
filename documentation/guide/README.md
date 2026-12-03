@@ -20,7 +20,7 @@ Smartfinch Pi turns a Raspberry Pi with a USB microphone into a bird station. It
 
 Read this before you use Smartfinch with a group.
 
-- **Pre-release.** As of 2026-12-01 there are only release candidates, no stable release. Expect bugs, and expect that a later version may need a new installation.
+- **Early version.** v0.1.0 (December 2026) is the first stable release. Expect bugs, and expect that some later versions need the install command, or on a station without SSH a new installation ([Updating](updating.md#when-the-install-command-is-needed)).
 - **Not yet checked on real devices:** whether the SD image starts its hotspot on every Pi model, whether phones open the setup wizard by themselves when they join the hotspot, the update through the settings, and the reset file for a forgotten password. These features are built and tested in software, but nobody has confirmed them end to end on hardware yet. Please report what you observe (Settings → Feedback).
 - **Not finished yet:** the protection levels (Settings → Security) and the presets (Settings → General). They work, but may change in a later version; the settings mark them with "Not finished yet". Feedback on them is welcome (Settings → Feedback).
 - **No data export yet.** Detections can be viewed, filtered and listened to on the station, but not downloaded as a file. Wiping or reflashing the SD card loses them.

@@ -17,7 +17,7 @@ There are two ways to install Smartfinch. Both end in the same setup wizard ([Fi
 
 **Recommendation:** use the SD image. If you or someone who helps you can use SSH, switch SSH on while flashing (step 4 below). Then the station can also receive updates that the settings cannot install.
 
-Both ways download from the project's release page: <https://github.com/birdnet-team/smartfinch-pi/releases>. As long as there are only pre-releases (see [status](README.md#project-status-and-limits)), take the files of the newest pre-release from there.
+Both ways download from the project's release page: <https://github.com/birdnet-team/smartfinch-pi/releases>. Take the release marked "Latest". Versions with a hyphen, such as `v0.2.0-rc1`, are pre-releases for testing (see [status](README.md#project-status-and-limits)).
 
 ## Way 1: SD image
 
@@ -49,16 +49,16 @@ You need a Pi with Raspberry Pi OS (Lite is enough), internet on the Pi and an S
 - **32-bit Raspberry Pi OS:** only the older Bookworm version ("Legacy" in Imager). On the current 32-bit version (Trixie), BirdNET cannot be installed; the command stops right at the start with "32-bit Raspberry Pi OS with Python 3.13 … is not supported" and changes nothing. Flash the 64-bit version instead.
 
 1. Log in: `ssh <user>@<hostname>.local`, for example `ssh admin@raspberrypi.local`.
-2. Run the install command. For a stable release:
+2. Run the install command. It installs the newest stable release:
 
    ```sh
    curl -fsSL https://github.com/birdnet-team/smartfinch-pi/releases/latest/download/install.sh | sudo sh
    ```
 
-   As long as there are only pre-releases, `latest` finds nothing. Use the command from the notes of the newest pre-release instead; it names the version, for example:
+   For a specific version, for example a pre-release, use the command from the notes of that release instead; it names the version, for example:
 
    ```sh
-   curl -fsSL https://github.com/birdnet-team/smartfinch-pi/releases/download/v0.1.0-rc4/install.sh | sudo sh
+   curl -fsSL https://github.com/birdnet-team/smartfinch-pi/releases/download/v0.1.0/install.sh | sudo sh
    ```
 
 3. Wait. The command installs the missing system packages, the Smartfinch app and the BirdNET service with its model. On a Pi Zero 2 W this takes a while; the BirdNET part alone needs several minutes.
