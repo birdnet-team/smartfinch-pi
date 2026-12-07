@@ -141,10 +141,11 @@ func (s *Server) handleHotspotCredentials(w http.ResponseWriter, r *http.Request
 // connectivitycheck.gstatic.com, www.msftconnecttest.com, …) arrive here.
 // Answering them with a redirect instead of "online" makes the system open
 // its login window on the redirect target: the app's start page, before the
-// setup the wizard. A phone whose user tapped "Done" in that window
-// (POST /api/portal/accept) gets "online" instead, so it closes the window and
-// the normal browser can use the hotspot. Only requests that came in through
-// the hotspot address are handled here; in a WLAN nothing changes.
+// setup the wizard. A phone whose user tapped "Unlock the normal browser" in
+// that window (POST /api/portal/accept) gets "online" instead, so it closes
+// the window and the normal browser can use the hotspot. Only requests that
+// came in through the hotspot address are handled here; in a WLAN nothing
+// changes.
 func (s *Server) captivePortal(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !viaHotspot(r) {
@@ -239,7 +240,7 @@ func hostName(hostport string) string {
 	return strings.TrimSuffix(strings.ToLower(strings.Trim(host, "[]")), ".")
 }
 
-// --- "Done" in the captive portal (F-02) -------------------------------------
+// --- Unlocking the normal browser from the captive portal (F-02) ------------
 
 // portalAcceptTTL is how long a phone counts as done with the portal after
 // its last request through the hotspot. About one DHCP lease of the hotspot,
@@ -249,7 +250,8 @@ const portalAcceptTTL = time.Hour
 // portalMaxClients bounds the table; the hotspot's /24 has 253 clients.
 const portalMaxClients = 1024
 
-// portalClients holds the hotspot clients (by IP) whose user tapped "Done".
+// portalClients holds the hotspot clients (by IP) whose user tapped
+// "Unlock the normal browser".
 // Memory only: a restart shows the portal again.
 type portalClients struct {
 	mu    sync.Mutex
@@ -295,10 +297,10 @@ func (p *portalClients) seen(ip string) bool {
 	return true
 }
 
-// portalStatus drives the "Done" notice of both shells.
+// portalStatus drives the hotspot notice of both shells.
 type portalStatus struct {
 	Hotspot  bool   `json:"hotspot"`  // this browser is connected through the hotspot
-	Accepted bool   `json:"accepted"` // and its user already tapped "Done"
+	Accepted bool   `json:"accepted"` // and its user already unlocked the normal browser
 	Address  string `json:"address"`  // the app's address in the hotspot
 }
 
@@ -314,9 +316,9 @@ func (s *Server) handlePortal(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// handlePortalAccept is "Done" in the portal window: from now on the
-// connectivity checks of this client report "online". Open like the portal
-// itself; it changes nothing but this client's answers.
+// handlePortalAccept is "Unlock the normal browser" in the portal window: from
+// now on the connectivity checks of this client report "online". Open like the
+// portal itself; it changes nothing but this client's answers.
 func (s *Server) handlePortalAccept(w http.ResponseWriter, r *http.Request) {
 	if !viaHotspot(r) {
 		s.writeError(w, http.StatusConflict, "not connected through the hotspot")

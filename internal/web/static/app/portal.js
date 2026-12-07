@@ -1,16 +1,19 @@
-// portal.js — "Done" in the hotspot's captive portal (F-02). A phone that
-// joins the hotspot opens this page in its login window, and as long as the
+// portal.js — "Unlock the normal browser" in the hotspot's captive portal
+// (F-02). A phone that joins the hotspot opens this page in its login window, and as long as the
 // station answers the phone's internet check with that window, the phone
 // treats the hotspot as "no internet": iOS keeps other apps off it, Android
 // sends them over mobile data, so the normal browser does not reach the app.
-// "Done" tells the station to answer "online" for this phone from now on.
+// "Unlock the normal browser" tells the station to answer "online" for this
+// phone from now on. The button is secondary and named after its effect: it
+// sits above every wizard step, and a primary "Done" there read as "finish
+// the setup".
 // Shared by the wizard and the app shell; shown only to hotspot clients.
 
 import { h } from "./dom.js";
 import { api } from "./api.js";
 import { t, tf, errorText } from "./i18n.js";
 
-// Set right before the reload that follows "Done", so the reloaded page
+// Set right before the reload that follows the unlock, so the reloaded page
 // shows the confirmation once.
 const DONE_KEY = "sf_portal_done";
 
@@ -30,7 +33,7 @@ export async function loadPortalNotice() {
 
 function acceptNotice(url) {
   const msg = h("div", { class: "form-msg", role: "status" });
-  const btn = h("button", { class: "btn-primary", type: "button", text: t("portal.accept") });
+  const btn = h("button", { class: "btn-secondary", type: "button", text: t("portal.accept") });
   btn.addEventListener("click", async () => {
     btn.disabled = true;
     msg.className = "form-msg";

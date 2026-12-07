@@ -360,10 +360,10 @@
   "settings.qr.local_why": "A phone looks up a .local name by asking all devices in the local network (mDNS), not the router. Android supports this only from version 12 or 13, depending on the manufacturer, and many guest and organization Wi-Fis, as well as some routers and mesh systems, block these requests. Then the name does not open, although the station is reachable. The IP address needs no lookup.",
   "settings.qr.url_hint_hotspot": "Address in the hotspot. In the hotspot the app usually opens by itself when joining.",
   "portal.title": "Connected to the hotspot",
-  "portal.hint": "If your phone shows this page in its sign-in window, tap “Done”. The app then opens in the normal browser as well: {url}",
+  "portal.hint": "If your phone shows this page in its sign-in window, tap “Unlock the normal browser”. The app then opens in the normal browser as well: {url}",
   "portal.tradeoff": "Your phone then treats the hotspot as a Wi-Fi with internet. While it is connected, other apps and websites do not work.",
-  "portal.accept": "Done",
-  "portal.done_title": "Done",
+  "portal.accept": "Unlock the normal browser",
+  "portal.done_title": "Normal browser unlocked",
   "portal.done": "You can close this window and open {url} in the browser. If Android asks whether to stay connected despite limited connectivity, choose “Yes”.",
 
   "common.save": "Save",

@@ -11,6 +11,11 @@ Format of new entries (insert directly below this header):
 - Verification (tests, if applicable a hardware check or the note "not verified on hardware").
 ```
 
+## 2026-12-07 – Hotspot notice: "Done" becomes "Unlock the normal browser" (F-02)
+- What: the button of the hotspot notice (`static/app/portal.js`) is `btn-secondary` instead of `btn-primary` and is labeled "Unlock the normal browser" (de: "Normalen Browser freischalten", `portal.accept`); the confirmation title `portal.done_title` and the hint `portal.hint` name it accordingly. The notice is more compact (`components/network.css`: less padding, 14 px text, neutral left border). `TestPortalNoticeInBothShells` (`internal/web/ui_test.go`) checks that the button is not primary and that its label differs from "Done" and "Complete setup" of the wizard. Docs: `features.md` (F-02), `api.md`, `architecture.md`, `deployment.md`, `privacy.md`, `guide/first-start.md`; code comments renamed.
+- Why: the notice sits above every wizard step, and its primary "Done" button looked like the button that finishes the setup, so users tapped it without reading the notice.
+- Verification: the new test assertions fail with the old label and pass after the change; `gofmt -l .`, `go vet ./...`, `go test ./...`, `go build ./...` green. Layout not checked in a real captive-portal window (not verified on hardware).
+
 ## 2026-12-07 – Flaky update test fixed (F-39)
 - What: `TestInstallSimulatedAndUnitErrors` (`internal/update/manager_test.go`) waits for the second install attempt it starts at its end, and fails if that attempt is refused for another reason than "busy".
 - Why: the second attempt downloaded into the test's temp dir in the background while the test had already ended; the temp dir cleanup then failed with "directory not empty". This failed the CI run for the `v0.1.1` commit on `main`. Test-only change, the app is not affected.

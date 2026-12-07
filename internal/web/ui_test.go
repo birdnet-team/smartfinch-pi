@@ -190,9 +190,11 @@ func TestUnfinishedOptionsAskForFeedback(t *testing.T) {
 	}
 }
 
-// The "Done" notice of the captive portal (F-02) sits above the wizard and
+// The hotspot notice of the captive portal (F-02) sits above the wizard and
 // above every app page, and reloads after the click so the system's login
-// window checks again.
+// window checks again. Its button is secondary and does not read like
+// finishing the wizard: a primary "Done" above every wizard step was tapped
+// by mistake.
 func TestPortalNoticeInBothShells(t *testing.T) {
 	for _, name := range []string{"static/app/app.js", "static/app/setup.js"} {
 		src, err := fs.ReadFile(appAssets, name)
@@ -212,6 +214,16 @@ func TestPortalNoticeInBothShells(t *testing.T) {
 	for _, want := range []string{"api.portal()", "api.acceptPortal()", "location.reload()"} {
 		if !strings.Contains(string(src), want) {
 			t.Errorf("portal.js is missing %q", want)
+		}
+	}
+	if strings.Contains(string(src), `"btn-primary"`) {
+		t.Error("portal.js uses btn-primary; the notice must not compete with the wizard's own buttons")
+	}
+	tr := i18n.New(log.New(io.Discard, "", 0))
+	for _, lang := range []string{"en", "de"} {
+		accept := tr.Translate(lang, "portal.accept")
+		if accept == tr.Translate(lang, "setup.step.finish") || accept == tr.Translate(lang, "setup.complete") {
+			t.Errorf("%s: portal.accept %q reads like finishing the setup", lang, accept)
 		}
 	}
 }

@@ -27,7 +27,7 @@ let step = 0;
 let state = null;
 let panels = null; // persistent step panels, so typed input survives navigation
 let locationStep = null; // { element, dirty(), save() }
-// "Done" for phones in the hotspot's login window (F-02), above every step.
+// Hotspot notice for phones in the login window (F-02), above every step.
 let portalNotice = null;
 
 async function bootstrap() {

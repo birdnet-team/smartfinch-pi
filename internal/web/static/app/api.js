@@ -253,7 +253,8 @@ export const api = {
   checkUpdate: () => postJSON("/api/system/update/check", {}),
   installUpdate: (version) => postJSON("/api/system/update/install", { version }),
   // Captive portal of the hotspot (F-02): { hotspot, accepted, address };
-  // acceptPortal is "Done", the phone's checks then report "online".
+  // acceptPortal unlocks the normal browser: the phone's checks then report
+  // "online".
   portal: () => request("/api/portal", { cache: "no-store" }),
   acceptPortal: () => postJSON("/api/portal/accept", {}),
   // { enabled, newPassword, level?, customAreas? }; answers like authStatus.

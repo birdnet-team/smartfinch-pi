@@ -14,9 +14,9 @@ Several new stations in one room look alike in the Wi-Fi list. Switch them on on
 
 ### The "Connected to the hotspot" notice
 
-Above the wizard, phones see the notice "Connected to the hotspot" with the button **"Done"**. The sign-in window is a small browser of its own that closes when you leave it. It is enough for the wizard. For longer use:
+Above the wizard, phones see the notice "Connected to the hotspot" with the button **"Unlock the normal browser"**. This button does not finish the setup; the wizard continues below the notice. The sign-in window is a small browser of its own that closes when you leave it. It is enough for the wizard. For longer use:
 
-- Tap "Done". After that, the normal browser also opens the station at `http://10.42.0.1`.
+- Tap "Unlock the normal browser". After that, the normal browser also opens the station at `http://10.42.0.1`.
 - While your phone is connected to the hotspot, other apps and websites do not work, not even over mobile data. Switch back to your normal Wi-Fi when you are finished.
 - Android may ask whether to stay connected despite limited connectivity: choose "Yes".
 

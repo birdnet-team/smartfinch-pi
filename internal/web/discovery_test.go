@@ -96,9 +96,10 @@ func TestCaptivePortalOutsideHotspotIsUnchanged(t *testing.T) {
 	}
 }
 
-// "Done" in the portal window: from then on this phone's checks report
-// "online", so the system closes the window and lets the browser use the
-// hotspot. Other phones still get the portal; other sites still the app.
+// "Unlock the normal browser" in the portal window: from then on this
+// phone's checks report "online", so the system closes the window and lets
+// the browser use the hotspot. Other phones still get the portal; other
+// sites still the app.
 func TestPortalAcceptAnswersChecksOnline(t *testing.T) {
 	for _, setupCompleted := range []bool{false, true} {
 		server, _ := newDiscoveryServer(t, setupCompleted)

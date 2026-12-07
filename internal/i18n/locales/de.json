@@ -360,10 +360,10 @@
   "settings.qr.local_why": "Ein Handy findet einen .local-Namen, indem es alle Geräte im lokalen Netz fragt (mDNS), nicht den Router. Android kann das je nach Hersteller erst ab Version 12 oder 13, und viele Gast- und Firmen-WLANs sowie manche Router und Mesh-Systeme blockieren diese Anfragen. Dann öffnet sich der Name nicht, obwohl die Station erreichbar ist. Die IP-Adresse braucht keine Namensauflösung.",
   "settings.qr.url_hint_hotspot": "Adresse im Hotspot. Im Hotspot öffnet sich die App meist schon beim Verbinden von selbst.",
   "portal.title": "Mit dem Hotspot verbunden",
-  "portal.hint": "Zeigt dein Handy diese Seite im Anmeldefenster, tippe auf „Fertig“. Danach öffnet sich die App auch im normalen Browser: {url}",
+  "portal.hint": "Zeigt dein Handy diese Seite im Anmeldefenster, tippe auf „Normalen Browser freischalten“. Danach öffnet sich die App auch im normalen Browser: {url}",
   "portal.tradeoff": "Danach hält dein Handy den Hotspot für ein WLAN mit Internet. Solange es verbunden ist, funktionieren andere Apps und Webseiten nicht.",
-  "portal.accept": "Fertig",
-  "portal.done_title": "Fertig",
+  "portal.accept": "Normalen Browser freischalten",
+  "portal.done_title": "Normaler Browser freigeschaltet",
   "portal.done": "Du kannst dieses Fenster schließen und {url} im Browser öffnen. Fragt Android, ob es die Verbindung trotz eingeschränkter Konnektivität behalten soll, wähle „Ja“.",
 
   "common.save": "Speichern",

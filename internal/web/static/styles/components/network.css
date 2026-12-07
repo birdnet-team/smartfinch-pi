@@ -76,14 +76,17 @@
 /* Why the address code names the IP and not the .local name. */
 .qr-why > summary { min-height: 44px; padding: 12px 0; font-weight: 600; cursor: pointer; }
 
-/* "Done" for phones in the hotspot's login window (F-02), above every page
-   and wizard step. */
+/* Hotspot notice for phones in the login window (F-02), above every page
+   and wizard step. Compact and with a secondary button, so it does not
+   compete with the wizard step below it. */
 .portal-notice {
-  margin-bottom: 16px; padding: 14px 16px; border-radius: var(--radius-md);
-  border-left: 4px solid var(--color-accent);
+  margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-border-default);
   background: var(--color-background-surface-subtle); color: var(--color-text-primary);
+  font-size: 14px;
 }
 .portal-notice.done { border-left-color: var(--color-status-success); }
-.portal-notice-title { margin: 0 0 6px; font-size: 16px; }
-.portal-notice p { margin: 0 0 8px; }
+.portal-notice-title { margin: 0 0 4px; font-size: 15px; }
+.portal-notice p { margin: 0 0 6px; }
 .portal-notice .form-actions { margin-top: 4px; }
+.portal-notice .btn-secondary { font-size: 14px; }

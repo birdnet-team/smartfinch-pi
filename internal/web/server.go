@@ -333,8 +333,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/system/update", s.requireSettingsAuth(s.handleUpdateStatus))
 	mux.HandleFunc("POST /api/system/update/check", s.requireSettingsAuth(s.handleUpdateCheck))
 	mux.HandleFunc("POST /api/system/update/install", s.requireSettingsAuth(s.handleUpdateInstall))
-	// "Done" in the hotspot's captive portal (F-02): open, it only changes
-	// how this client's connectivity checks are answered.
+	// "Unlock the normal browser" in the hotspot's captive portal (F-02):
+	// open, it only changes how this client's connectivity checks are answered.
 	mux.HandleFunc("GET /api/portal", s.handlePortal)
 	mux.HandleFunc("POST /api/portal/accept", s.handlePortalAccept)
 	mux.HandleFunc("/api/", s.handleUnknownAPI)

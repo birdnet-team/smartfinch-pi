@@ -44,7 +44,7 @@ const appShortcut = document.getElementById("appShortcut");
 
 let routes = buildRoutes(null);
 let cleanup = null;
-// "Done" for phones in the hotspot's login window (F-02), above every page.
+// Hotspot notice for phones in the login window (F-02), above every page.
 let portalNotice = null;
 
 // hashParts splits the address into the page id and the path after it
