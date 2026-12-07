@@ -80,6 +80,33 @@ func TestSetupFlowCompletes(t *testing.T) {
 	}
 }
 
+// The switch from the hotspot to a saved WLAN is triggered when the wizard
+// completes and when a WLAN is saved afterwards, never in the middle of the
+// wizard, whose visitor is most likely in the hotspot (F-02).
+func TestWiFiSwitchTriggeredOnCompletionAndLaterSaves(t *testing.T) {
+	var adapterLogs bytes.Buffer
+	store := config.NewStore(filepath.Join(t.TempDir(), "config.json"))
+	adapter := system.NewAdapterWithMode(log.New(&adapterLogs, "", 0), time.Unix(0, 0), "safe")
+	server := NewServer(store, adapter, log.New(io.Discard, "", 0))
+	ts := httptest.NewServer(server.Handler())
+	defer ts.Close()
+	triggers := func() int { return strings.Count(adapterLogs.String(), "switch to a saved WLAN not triggered") }
+
+	wifi := map[string]any{"ssid": "Garden-Net", "password": "12345678", "priority": 8}
+	postJSON(t, ts.URL+"/api/setup/network", wifi, http.StatusOK)
+	if n := triggers(); n != 0 {
+		t.Fatalf("saving a WLAN in the wizard triggered %d switches", n)
+	}
+	postJSON(t, ts.URL+"/api/setup/complete", map[string]any{}, http.StatusOK)
+	if n := triggers(); n != 1 {
+		t.Fatalf("completing the setup triggered %d switches, want 1", n)
+	}
+	postJSON(t, ts.URL+"/api/setup/network", wifi, http.StatusOK)
+	if n := triggers(); n != 2 {
+		t.Fatalf("saving a WLAN after the setup: %d triggers, want 2", n)
+	}
+}
+
 func TestStylesAreServed(t *testing.T) {
 	store := config.NewStore(filepath.Join(t.TempDir(), "config.json"))
 	adapter := system.NewAdapterWithMode(log.New(io.Discard, "", 0), time.Unix(0, 0), "safe")

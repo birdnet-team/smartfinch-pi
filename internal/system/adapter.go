@@ -100,8 +100,10 @@ type Adapter struct {
 	// Activity LED while "identify device" blinks it (see identify.go).
 	identifier identifier
 
-	// Stops the hotspot return check (see hotspot_return.go); nil if it
-	// does not run.
+	// Hotspot supervisor (see hotspot_return.go); both nil if it does not
+	// run. hotspotMu guards them against triggers from HTTP handlers.
+	hotspotMu         sync.Mutex
+	hotspotReturn     *hotspotReturn
 	stopHotspotReturn func()
 
 	// Second .local name (see webname.go). webName and stopWebName are nil
@@ -157,9 +159,12 @@ func (a *Adapter) Mode() string {
 
 // Close releases adapter-owned resources, stopping background monitors.
 func (a *Adapter) Close() {
-	if a.stopHotspotReturn != nil {
-		a.stopHotspotReturn()
-		a.stopHotspotReturn = nil
+	a.hotspotMu.Lock()
+	stop := a.stopHotspotReturn
+	a.hotspotReturn, a.stopHotspotReturn = nil, nil
+	a.hotspotMu.Unlock()
+	if stop != nil {
+		stop()
 	}
 	a.closeWebName()
 	if a.stopDeviceMonitor != nil {
@@ -602,6 +607,12 @@ func nmYesNo(value bool) string {
 }
 
 func (a *Adapter) configureHotspotReal(ctx context.Context, hotspot config.HotspotConfig, password string) error {
+	ops := nmHotspotOps{iface: wifiInterface()}
+	// The profile has autoconnect off: a hotspot that was up must be started
+	// again below, or devices in the hotspot (the wizard saving its password)
+	// would lose the Pi until the supervisor notices.
+	active, _ := ops.activeConnection(ctx)
+	wasActive := active == hotspotConnectionName
 	// Disconnect and remove existing hotspot connection to avoid modification conflicts
 	exec.CommandContext(ctx, "nmcli", "connection", "down", hotspotConnectionName).Run() // ignore error if not active
 	if out, err := exec.CommandContext(ctx, "nmcli", "connection", "delete", hotspotConnectionName).CombinedOutput(); err != nil {
@@ -626,6 +637,11 @@ func (a *Adapter) configureHotspotReal(ctx context.Context, hotspot config.Hotsp
 	if out, err := exec.CommandContext(ctx, "nmcli", "connection", "reload").CombinedOutput(); err != nil {
 		return fmt.Errorf("reload NetworkManager connections: %w: %s", err, strings.TrimSpace(string(out)))
 	}
+	if wasActive {
+		if err := ops.activate(ctx, hotspotConnectionName); err != nil {
+			return fmt.Errorf("restart hotspot: %w", err)
+		}
+	}
 	return nil
 }
 
@@ -648,7 +664,12 @@ func renderHotspotNMConnection(name, uuid, iface, ssid, password string, priorit
 	b.WriteString("uuid=" + nmKeyfileValue(uuid) + "\n")
 	b.WriteString("type=wifi\n")
 	b.WriteString("interface-name=" + nmKeyfileValue(iface) + "\n")
-	b.WriteString("autoconnect=true\n")
+	// The app starts the hotspot itself (hotspot_return.go). NetworkManager
+	// may autoconnect an access point at any moment, but a saved WLAN only
+	// once a scan has seen it: with autoconnect on, the hotspot won the race
+	// at every boot and the Pi never joined its WLAN. The priority stays for
+	// the app's own comparison with the saved WLANs.
+	b.WriteString("autoconnect=false\n")
 	b.WriteString("autoconnect-priority=" + strconv.Itoa(priority) + "\n\n")
 	b.WriteString("[802-11-wireless]\n")
 	b.WriteString("mode=ap\n")

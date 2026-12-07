@@ -82,6 +82,18 @@ func TestRenderHotspotNMConnectionUsesWPAWithPassword(t *testing.T) {
 	mustContain(t, content, "autoconnect-priority=7\n")
 }
 
+// Regression: with autoconnect on, NetworkManager started the access point
+// before its first scan had seen the saved WLAN, at every boot.
+func TestRenderHotspotNMConnectionLeavesStartToApp(t *testing.T) {
+	for _, password := range []string{"", "12345678"} {
+		content := renderHotspotNMConnection("hotspot", "00000000-0000-4000-8000-000000000000", "wlan0", "Smartfinch-Pi-Hotspot", password, 0)
+		mustContain(t, content, "autoconnect=false\n")
+		if strings.Contains(content, "autoconnect=true") {
+			t.Fatalf("hotspot profile autoconnects (password %q): %s", password, content)
+		}
+	}
+}
+
 func TestHotspotProfileDetection(t *testing.T) {
 	if !isHotspotProfile(SavedWiFiProfile{Name: "hotspot", File: "hotspot.nmconnection", SSID: "Smartfinch-Pi-Hotspot"}, "Smartfinch-Pi-Hotspot") {
 		t.Fatal("expected hotspot profile to be detected")

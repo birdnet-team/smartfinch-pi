@@ -317,7 +317,7 @@
   "settings.wifi.hidden": "Verstecktes WLAN (der Name wird nicht ausgestrahlt)",
   "settings.wifi.save": "WLAN speichern",
   "settings.wifi.saving": "Wird gespeichert …",
-  "settings.wifi.saved": "„{ssid}“ gespeichert. Smartfinch verbindet sich automatisch, sobald dieses WLAN in Reichweite ist.",
+  "settings.wifi.saved": "„{ssid}“ gespeichert. Smartfinch verbindet sich automatisch, sobald dieses WLAN in Reichweite ist. Läuft gerade der Notfall-Hotspot, versucht Smartfinch das WLAN in wenigen Sekunden, und die Verbindung zum Hotspot bricht ab; klappt es nicht, ist der Hotspot nach wenigen Minuten wieder da.",
   "settings.wifi.ssid_required": "Bitte einen Namen eingeben.",
 
   "settings.hotspot.title": "Notfall-Hotspot",

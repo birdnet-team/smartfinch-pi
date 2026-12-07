@@ -39,9 +39,9 @@ The wizard also takes the time from your device if the station's clock is wrong.
 
 ## After the setup
 
-- **With a saved Wi-Fi:** as soon as the saved Wi-Fi is in range, the station leaves the hotspot and joins it, at the latest after about 5 minutes. Your device loses the hotspot. Connect it to the same Wi-Fi and open the address from the summary, for example `http://robin.local`.
+- **With a saved Wi-Fi:** a few seconds after "Complete setup", the station leaves the hotspot and joins the saved Wi-Fi. Your device loses the hotspot. Connect it to the same Wi-Fi and open the address from the summary, for example `http://robin.local`. If the station cannot join the Wi-Fi (wrong password, out of range), its hotspot is back within a few minutes.
 - **Without Wi-Fi:** the station stays in its hotspot. Devices join the hotspot and open `http://10.42.0.1` or the address from the summary.
-- If the saved Wi-Fi is not reachable later (power cut, router off, the station was moved), the station opens its hotspot again and returns to the Wi-Fi by itself.
+- If the saved Wi-Fi is not reachable later (power cut, router off, the station was moved), the station opens its hotspot again within one or two minutes. As soon as the Wi-Fi is back in range, the station returns to it by itself within about 5 minutes; a device connected to the hotspot loses it then. To make it try at once, save the Wi-Fi again under Settings → Network → "Wi-Fi".
 
 Recommended next steps, all under "Settings":
 

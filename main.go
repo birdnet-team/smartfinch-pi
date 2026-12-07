@@ -240,14 +240,15 @@ func run() int {
 	server.PruneSpectrogramCache()
 
 	if cfg, err := store.Load(); err == nil && !cfg.Network.Hotspot.PasswordConfigured {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		// 30 s: a hotspot that was up is started again after the rewrite.
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		if err := adapter.ConfigureHotspot(ctx, cfg.Network.Hotspot, ""); err != nil {
 			logger.Printf("hotspot bootstrap failed: %v", err)
 		}
 		cancel()
 	}
-	// NetworkManager only picks a saved WLAN while the interface is free:
-	// while the emergency hotspot is up, look for one and switch back (F-02).
+	// NetworkManager never starts the hotspot itself: the supervisor starts
+	// it when no WLAN is connected and leaves it for a saved WLAN (F-02).
 	adapter.StartHotspotReturn(system.HotspotReturnInterval(logger), store.Load)
 	// Second .local name next to the hostname (F-55).
 	if cfg, err := store.Load(); err == nil {

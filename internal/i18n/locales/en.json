@@ -317,7 +317,7 @@
   "settings.wifi.hidden": "Hidden Wi-Fi (name is not broadcast)",
   "settings.wifi.save": "Save Wi-Fi",
   "settings.wifi.saving": "Saving …",
-  "settings.wifi.saved": "“{ssid}” saved. Smartfinch joins it automatically as soon as it is in range.",
+  "settings.wifi.saved": "“{ssid}” saved. Smartfinch joins it automatically as soon as it is in range. If the emergency hotspot is on, Smartfinch tries the Wi-Fi within a few seconds and the hotspot connection drops; if joining fails, the hotspot comes back within a few minutes.",
   "settings.wifi.ssid_required": "Please enter a name.",
 
   "settings.hotspot.title": "Emergency hotspot",

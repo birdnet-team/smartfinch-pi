@@ -829,6 +829,11 @@ func (s *Server) handleSetupNetwork(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	// After the setup a WLAN saved from the hotspot is tried right away; in
+	// the wizard only on completion, which would otherwise lose its visitor.
+	if cfg.SetupCompleted {
+		s.adapter.TriggerHotspotReturn()
+	}
 	s.writeJSON(w, http.StatusOK, map[string]any{
 		"state": s.stateFor(r, cfg),
 		"test":  result,
@@ -996,6 +1001,8 @@ func (s *Server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	// The wizard ran in the hotspot: join the saved WLAN now (F-02).
+	s.adapter.TriggerHotspotReturn()
 	s.writeJSON(w, http.StatusOK, s.stateFor(r, cfg))
 }
 
