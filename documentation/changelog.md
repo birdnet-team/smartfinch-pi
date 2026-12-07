@@ -11,6 +11,11 @@ Format of new entries (insert directly below this header):
 - Verification (tests, if applicable a hardware check or the note "not verified on hardware").
 ```
 
+## 2026-12-07 – Flaky update test fixed (F-39)
+- What: `TestInstallSimulatedAndUnitErrors` (`internal/update/manager_test.go`) waits for the second install attempt it starts at its end, and fails if that attempt is refused for another reason than "busy".
+- Why: the second attempt downloaded into the test's temp dir in the background while the test had already ended; the temp dir cleanup then failed with "directory not empty". This failed the CI run for the `v0.1.1` commit on `main`. Test-only change, the app is not affected.
+- Verification: `go test -run TestInstallSimulatedAndUnitErrors -count=300 ./internal/update/` failed several times before the change, `-count=500` is green after it (Windows); `gofmt -l .`, `go vet ./...`, `go test ./...`, `go build ./...` green.
+
 ## 2026-12-07 – Release v0.1.1 with the hotspot supervisor (F-02)
 - What: release `v0.1.1` with the hotspot supervisor of the entry below. `guide/troubleshooting.md` (station not reachable, step 2) and `deployment.md` (troubleshooting, Pi not reachable in Wi-Fi) say that `v0.1.0` stations can stay in the hotspot and how they get the fix: without internet no update through the UI; with SSH through the hotspot `nmcli connection up` and then the update through the UI, otherwise the SD image of `v0.1.1`.
 - Why: with `v0.1.0`, a Pi Zero 2 W from the SD image did not leave the hotspot for the Wi-Fi saved in the wizard. Only the app binary changes, so the update through the UI is enough for stations online, and the release notes need no line about the install command.

@@ -391,7 +391,13 @@ func TestInstallSimulatedAndUnitErrors(t *testing.T) {
 			}
 			if _, err := m.Install("v0.2.0"); errors.Is(err, ErrBusy) {
 				t.Fatal("still busy after the attempt ended")
+			} else if err != nil {
+				t.Fatal(err)
 			}
+			// The second attempt downloads in the background as well. Before
+			// it ends, the temp dir cleanup races its files and fails with
+			// "directory not empty" (seen in CI).
+			waitInstall(t, m)
 		})
 	}
 }
