@@ -1,6 +1,29 @@
-# Smartfinch Pi
+# Smartfinch Pi - Offline bird station with BirdNET
+
+<p align="center">
+  <img src="internal/web/static/icons/app-icon.svg" alt="Smartfinch Pi" width="250">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://github.com/birdnet-team/smartfinch-pi/releases/latest"><img src="https://img.shields.io/github/v/release/birdnet-team/smartfinch-pi?label=version" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-Raspberry%20Pi-c51a4a.svg" alt="Platform: Raspberry Pi">
+  <img src="https://img.shields.io/badge/Go-%3E%3D1.25-00add8.svg" alt="Go >=1.25">
+  <img src="https://img.shields.io/badge/model-BirdNET%20v2.4-2e7d32.svg" alt="Model: BirdNET v2.4">
+</p>
 
 Offline bird station: a Raspberry Pi with a USB microphone records outdoors, recognizes bird species with BirdNET and shows them in a web page that every phone, tablet or laptop in the same Wi-Fi can open. Everything runs on the Pi, without a cloud and without accounts. It is meant for anyone, at home, in a club or in educational settings.
+
+<p align="center">
+  <a href="https://github.com/birdnet-team/smartfinch-pi/releases/latest"><b>Download SD image</b></a>&nbsp;·&nbsp;
+  <a href="documentation/guide/installation.md"><b>Installation</b></a>&nbsp;·&nbsp;
+  <a href="documentation/guide/README.md"><b>Guide</b></a>&nbsp;·&nbsp;
+  <a href="https://github.com/birdnet-team/smartfinch-pi/releases"><b>All releases</b></a>
+</p>
+
+**Found a problem or have an idea? [Report a problem](https://github.com/birdnet-team/smartfinch-pi/issues/new?template=problem-report.yml), [open an issue](https://github.com/birdnet-team/smartfinch-pi/issues/new) or read [CONTRIBUTING.md](CONTRIBUTING.md).**
+
+---
 
 ## Features
 
