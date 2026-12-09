@@ -138,12 +138,15 @@ type publicDevice struct {
 	// announced, else the hostname. HostnameURL always names the hostname,
 	// HotspotURL the device in its own hotspot, IPURL its primary IPv4 address
 	// ("" without one): the address QR code uses it, because many phones
-	// cannot resolve .local names. HTTPPort is the port of all four (80: no
-	// port in the URL).
+	// cannot resolve .local names. RouterURL names the device's name in the
+	// router's DNS once a lookup confirmed it ("" without one): it needs no
+	// mDNS and survives a new IP address. HTTPPort is the port of all five
+	// (80: no port in the URL).
 	LocalURL    string `json:"localUrl"`
 	HostnameURL string `json:"hostnameUrl"`
 	HotspotURL  string `json:"hotspotUrl"`
 	IPURL       string `json:"ipUrl"`
+	RouterURL   string `json:"routerUrl"`
 	HTTPPort    int    `json:"httpPort"`
 }
 

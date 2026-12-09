@@ -52,7 +52,7 @@ copy-pi: build-arm64
 # before the app, which drops spectrograms of an older rendering style when
 # it starts, so they are rendered again by the new sidecar.
 install-pi: copy-pi
-	ssh $(PI_TARGET) 'set -eu; \
+	ssh -t $(PI_TARGET) 'set -eu; \
 		sudo install -d -o root -g root -m 0755 /opt/smartfinch; \
 		sudo install -d -o root -g root -m 0750 /var/lib/smartfinch; \
 		sudo install -o root -g root -m 0755 "$(PI_UPLOAD_PATH)" "$(PI_INSTALL_PATH)"; \
@@ -86,7 +86,7 @@ install-pi: copy-pi
 		sudo systemctl restart "$(PI_SERVICE)"'
 
 verify-pi:
-	ssh $(PI_TARGET) 'set -eu; \
+	ssh -t $(PI_TARGET) 'set -eu; \
 		sudo systemctl --no-pager --full status "$(PI_SERVICE)"; \
 		pid=$$(pgrep -xo smartfinch || true); \
 		if [ -z "$$pid" ]; then \

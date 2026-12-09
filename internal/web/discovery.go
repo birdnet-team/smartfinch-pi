@@ -61,6 +61,10 @@ func (s *Server) devicePublic(cfg config.Config, status system.Status) publicDev
 	if ip := strings.TrimSpace(status.PrimaryIP); ip != "" {
 		ipURL = s.origin(ip)
 	}
+	routerURL := ""
+	if name := strings.TrimSpace(status.RouterName); name != "" {
+		routerURL = s.origin(name)
+	}
 	return publicDevice{
 		Hostname:        cfg.Device.Hostname,
 		CurrentHostname: status.Hostname,
@@ -69,6 +73,7 @@ func (s *Server) devicePublic(cfg config.Config, status system.Status) publicDev
 		HostnameURL:     s.origin(host + ".local"),
 		HotspotURL:      s.origin(system.HotspotAddress),
 		IPURL:           ipURL,
+		RouterURL:       routerURL,
 		HTTPPort:        s.httpPort(),
 	}
 }

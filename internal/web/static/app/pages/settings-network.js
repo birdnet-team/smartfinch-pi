@@ -140,6 +140,9 @@ function renderDevice(host, state, opts = {}) {
       device.hostnameUrl && device.hostnameUrl !== device.localUrl
         ? h("li", {}, [h("span", { text: t("settings.device.address_hostname") }), addressLink(device.hostnameUrl)])
         : null,
+      device.routerUrl
+        ? h("li", {}, [h("span", { text: t("settings.device.address_router") }), addressLink(device.routerUrl)])
+        : null,
       ...ips.map((ip) => h("li", {}, [h("span", { text: t("settings.device.address_ip") }), addressLink(originFor(device, ip))])),
     ]),
     h("div", { class: "field" }, [
@@ -362,8 +365,9 @@ function renderQR(host, state) {
 
 // buildAddressQR is the body of the address card. In the hotspot it names the
 // hotspot address. In a Wi-Fi it names the IP address by default and offers
-// the .local name as a choice; the choice survives a re-render (new web name)
-// in host.dataset.qrAddress. Without an IP address only the .local name is left.
+// the name in the router's DNS (once the device confirmed it) and the .local
+// name as choices; the choice survives a re-render (new web name) in
+// host.dataset.qrAddress. Without an IP address only the .local name is left.
 function buildAddressQR(host, state) {
   const device = state.config.device;
   const connected = (state.status && state.status.connectedSsid) || "";
@@ -374,18 +378,22 @@ function buildAddressQR(host, state) {
     return addressCode(device.localUrl, t("settings.qr.url_hint_local"));
   }
 
+  const codes = {
+    ip: () => addressCode(device.ipUrl, t("settings.qr.url_hint_ip")),
+    router: () => addressCode(device.routerUrl, t("settings.qr.url_hint_router")),
+    local: () => addressCode(device.localUrl, t("settings.qr.url_hint_local")),
+  };
+  const options = [
+    { id: "ip", text: t("settings.qr.url_ip") },
+    device.routerUrl ? { id: "router", text: t("settings.qr.url_router") } : null,
+    { id: "local", text: t("settings.qr.url_local") },
+  ].filter(Boolean);
   const body = h("div", { class: "qr-card-body" });
   const draw = (choice) => {
-    const code = choice === "local"
-      ? addressCode(device.localUrl, t("settings.qr.url_hint_local"))
-      : addressCode(device.ipUrl, t("settings.qr.url_hint_ip"));
-    clear(body).append(...code.childNodes);
+    clear(body).append(...codes[choice]().childNodes);
   };
-  const choice = host.dataset.qrAddress === "local" ? "local" : "ip";
-  const picker = chipGroup([
-    { id: "ip", text: t("settings.qr.url_ip") },
-    { id: "local", text: t("settings.qr.url_local") },
-  ], choice, (id) => {
+  const choice = options.some((o) => o.id === host.dataset.qrAddress) ? host.dataset.qrAddress : "ip";
+  const picker = chipGroup(options, choice, (id) => {
     host.dataset.qrAddress = id;
     draw(id);
   });

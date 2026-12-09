@@ -59,9 +59,12 @@ function Run-Step([string]$Name, [scriptblock]$Action) {
 # Windows PowerShell 5.1 mangles embedded double quotes when passing arguments
 # to native commands (ssh), which silently strips quoting inside the remote
 # script. Base64 is immune to every quoting layer in between.
+# -t allocates a terminal so sudo can ask for the password of a deploy user
+# without NOPASSWD ("a terminal is required to read the password" otherwise);
+# sudo caches it for the rest of the session, so one prompt per script.
 function Invoke-RemoteScript([string]$Description, [string]$SshTarget, [string]$ScriptText) {
     $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($ScriptText))
-    Invoke-Native $Description { ssh $SshTarget "echo $b64 | base64 -d | bash" }
+    Invoke-Native $Description { ssh -t $SshTarget "echo $b64 | base64 -d | bash" }
 }
 
 Assert-SaneValue "PiUser" $PiUser

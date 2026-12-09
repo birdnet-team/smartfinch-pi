@@ -36,8 +36,9 @@ The `/api/setup/*` endpoints serve both the wizard and, after setup, the setting
 Fields for reachability (F-55) in `GET /api/state` and the responses of the setup endpoints:
 
 - `config.device.webName`: stored web name (`""` = none).
-- `config.device.localUrl`: address with the web name as soon as it is announced or being checked, otherwise with the current hostname; `hostnameUrl`: always with the hostname; `hotspotUrl`: `http://10.42.0.1`; `ipUrl`: address with `status.primaryIp`, `""` without an address (the address QR code in a Wi-Fi uses it by default). Without a port if the app listens on port 80 (`httpPort`), otherwise with the first open port.
+- `config.device.localUrl`: address with the web name as soon as it is announced or being checked, otherwise with the current hostname; `hostnameUrl`: always with the hostname; `hotspotUrl`: `http://10.42.0.1`; `ipUrl`: address with `status.primaryIp`, `""` without an address (the address QR code in a Wi-Fi uses it by default); `routerUrl`: address with `status.routerName`, `""` without one. Without a port if the app listens on port 80 (`httpPort`), otherwise with the first open port.
 - `status.primaryIp`: the IPv4 address the device is reached at: the Wi-Fi interface's (also in hotspot mode), else the first private LAN address, else the first other one that is not link-local; `""` without an address. `status.ipAddresses` lists all.
+- `status.routerName`: the device's name in the router's DNS (`<hostname>.<local domain from /etc/resolv.conf>`, e.g. `smartfinch-pi.fritz.box`), only once a lookup through the router returned `status.primaryIp`; `""` otherwise and in the hotspot. Checked in the background at most every 5 min, so it appears with the next status after the first check. Safe mode simulates `<hostname>.lan`.
 - `status.webName`: `{name, state, address, simulated}`, `state` ∈ `off`, `starting` (Avahi checks the name), `published`, `conflict` (name taken in the network), `no-address`, `unavailable` (`avahi-publish` missing), `error` (is retried).
 
 ## Audio and worker

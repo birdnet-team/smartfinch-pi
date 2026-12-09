@@ -48,7 +48,7 @@ Recommended next steps, all under "Settings":
 1. **Security → "Enable protection"**: set a settings password, so that others in the network cannot change the network or delete detections ([Password protection](using.md#password-protection)).
 2. **General → "Preset (project configuration)"**: choose what the station shows ([Presets](using.md#presets)).
 3. **Device → "Microphone level test"** once the station is in its final place.
-4. **Network → "QR codes for connecting"**: print the codes or show them on the projector, so that others can connect without typing. In the Wi-Fi, the address code contains the IP address of the station, because it opens on every phone (see [When the address does not open](#when-the-address-does-not-open)); the switch ".local name" puts the name address in the code instead. Before you print the code, reserve a fixed address for the station in the router; otherwise the router may give it a new address later, for example after a power cut, and the printed code stops working.
+4. **Network → "QR codes for connecting"**: print the codes or show them on the projector, so that others can connect without typing. In the Wi-Fi, the address code contains the IP address of the station, because it opens on every phone (see [When the address does not open](#when-the-address-does-not-open)); the switch ".local name" puts the name address in the code instead. If the router knows the station by name (many home routers do, for example a FRITZ!Box as `robin.fritz.box`), there is a third switch, "Router name": that address also opens on Android and stays the same when the IP address changes. Before you print a code with the IP address, reserve a fixed address for the station in the router; otherwise the router may give it a new address later, for example after a power cut, and the printed code stops working.
 
 ## When the address does not open
 
@@ -57,7 +57,11 @@ Recommended next steps, all under "Settings":
 - **The device must support it.** Windows 10 and newer, macOS, iOS and most Linux systems do. **Android** does only from version 12 or 13, depending on the manufacturer.
 - **The network must let these requests through.** Many guest and organization Wi-Fis, and some routers and mesh systems, filter them out. Then the name does not open, although the station is reachable through its IP address.
 
-That is why the address QR code contains the IP address by default. In those cases use the IP address:
+That is why the address QR code contains the IP address by default.
+
+**Name in the router.** Many home routers know the station by its device name in their own network domain, for example `http://robin.fritz.box` on a FRITZ!Box. A phone asks the router for this name like for any website, so it also opens on Android and does not change with the IP address. When the station finds such a name, Settings → Network → "Name & address" shows it in the line "Via the router". It does not open on a phone that uses its own DNS service instead of the router (on Android: Settings → "Private DNS" with a provider name).
+
+Otherwise use the IP address:
 
 - **In the hotspot** the address is always `http://10.42.0.1`.
 - **In the Wi-Fi**, find the IP address in one of these ways:

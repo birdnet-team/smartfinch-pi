@@ -299,6 +299,27 @@ func TestDeviceIPURLFollowsPrimaryIPAndPort(t *testing.T) {
 	}
 }
 
+// The router name becomes an address only once the adapter confirmed it.
+func TestDeviceRouterURLFollowsRouterNameAndPort(t *testing.T) {
+	server, store := newDiscoveryServer(t, true)
+	cfg, err := store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	status := system.Status{Hostname: "amsel", PrimaryIP: "192.168.178.57", RouterName: "amsel.fritz.box"}
+	if got := server.devicePublic(cfg, status).RouterURL; got != "http://amsel.fritz.box:8080" {
+		t.Fatalf("routerUrl without port 80: %q", got)
+	}
+	server.SetURLPort(80)
+	if got := server.devicePublic(cfg, status).RouterURL; got != "http://amsel.fritz.box" {
+		t.Fatalf("routerUrl on port 80: %q", got)
+	}
+	status.RouterName = ""
+	if got := server.devicePublic(cfg, status).RouterURL; got != "" {
+		t.Fatalf("routerUrl without a router name: %q", got)
+	}
+}
+
 func TestSetupWebNameClearsAndValidates(t *testing.T) {
 	server, store := newDiscoveryServer(t, true)
 	ts := httptest.NewServer(server.Handler())

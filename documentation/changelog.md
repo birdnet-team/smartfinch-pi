@@ -11,6 +11,16 @@ Format of new entries (insert directly below this header):
 - Verification (tests, if applicable a hardware check or the note "not verified on hardware").
 ```
 
+## 2026-12-09 – Deploy works with a sudo password
+- What: `deploy/deploy-pi.ps1` (`Invoke-RemoteScript`) and the Makefile targets `install-pi` and `verify-pi` run their remote script with `ssh -t`. Docs: `deployment.md` ("Deploy from the development machine").
+- Why: without a terminal, `sudo` on the Pi cannot ask for a password and the deploy aborted with "a terminal is required to read the password" for deploy users without `NOPASSWD`.
+- Verification: not verified on hardware yet (failure reproduced on a Pi with user `birder`).
+
+## 2026-12-09 – Name in the router as an address without mDNS (F-55)
+- What: new `internal/system/routername.go` reports `status.routerName`, the device's name in the router's DNS (`<hostname>.<domain>` for each `search`/`domain` entry of `/etc/resolv.conf` except `local`, e.g. `smartfinch-pi.fritz.box`; `localdomain` is checked too, because UniFi and pfSense may serve it), only once a lookup through the system resolver returned the primary IPv4; checked in the background at most every 5 min, never in the hotspot, simulated as `<hostname>.lan` in safe mode. `config.device.routerUrl` (`internal/web/discovery.go`) turns it into an address. Settings → Network → "Name & address" lists it as "Via the router"; the address QR code gets a third choice "Router name" (`pages/settings-network.js`, keys `settings.device.address_router`, `settings.qr.url_router`, `settings.qr.url_hint_router`; `settings.qr.local_why` mentions it). Docs: `features.md` (F-55), `api.md`, `architecture.md`, `privacy.md`, `guide/first-start.md`, `guide/troubleshooting.md`.
+- Why: `.local` needs mDNS, which many Android phones and filtered Wi-Fis do not support, and the IP address can change with a new DHCP lease. Many home routers already know the device under its hostname in their own domain; that name opens on every phone that uses the router's DNS and stays the same. The check on the Pi keeps names out of the UI that the router does not know or that resolve elsewhere. The IP address stays the default in the QR code, because a phone with its own DNS service cannot resolve the router name.
+- Verification: `routername_test.go` (resolv.conf parsing, name only with the own address, cache and TTL, no lookup without address or domain, safe mode and hotspot) and `TestDeviceRouterURLFollowsRouterNameAndPort`; `gofmt -l .`, `go vet ./...`, `go test ./...`, `go build ./...` green. Not verified on hardware (FRITZ!Box and other routers, Android phone).
+
 ## 2026-12-09 – README header in the BirdNET style
 - What: root `README.md` gets a header modeled on `birdnet-team/birdnet-live-app`: title with subtitle, the Smartfinch logo centered (`internal/web/static/icons/app-icon.svg`, the same file the web UI uses), a badge row (license, latest release, platform, Go version, BirdNET model), the existing intro as tagline, a links line (SD image, installation, guide, releases) and a feedback line with links to the problem report, new issues and `CONTRIBUTING.md`. No content below the header changed.
 - Why: the repositories of the BirdNET team share this README look; Smartfinch Pi should match it with its own logo.

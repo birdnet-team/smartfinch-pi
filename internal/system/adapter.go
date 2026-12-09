@@ -67,9 +67,12 @@ type Status struct {
 	MemoryAllocMB uint64   `json:"memoryAllocMb"`
 	TemperatureC  *float64 `json:"temperatureC,omitempty"`
 	// WebName is the announcement of the second .local name (F-55).
-	WebName     WebNameStatus `json:"webName"`
-	AudioStatus audio.Status  `json:"audioStatus"`
-	StartedAt   time.Time     `json:"startedAt"`
+	WebName WebNameStatus `json:"webName"`
+	// RouterName is the device's name in the router's DNS, confirmed by a
+	// lookup ("smartfinch-pi.fritz.box"); "" without one (F-55).
+	RouterName  string       `json:"routerName"`
+	AudioStatus audio.Status `json:"audioStatus"`
+	StartedAt   time.Time    `json:"startedAt"`
 }
 
 type Adapter struct {
@@ -113,6 +116,9 @@ type Adapter struct {
 	webName     *webNameAnnouncer
 	stopWebName func()
 
+	// Name in the router's DNS (see routername.go).
+	routerName *routerNameCache
+
 	// Event file of the WLAN watchdog for the device notices (see
 	// notices.go); empty = default in real mode, none in safe mode.
 	noticesMu      sync.Mutex
@@ -145,9 +151,10 @@ func NewAdapterWithMode(logger *log.Logger, started time.Time, requestedMode str
 		mode = "safe"
 	}
 	a := &Adapter{
-		mode:    mode,
-		started: started,
-		logger:  logger,
+		mode:       mode,
+		started:    started,
+		logger:     logger,
+		routerName: newRouterNameCache(),
 	}
 	a.audioManager = audio.NewManager(logger)
 	return a
@@ -405,6 +412,7 @@ func (a *Adapter) Status(ctx context.Context, cfg config.Config) Status {
 	}
 
 	ips := localIPAddresses()
+	primary := primaryIPv4(interfaceIPv4(wifiInterface()), ips)
 	return Status{
 		AdapterMode:    a.mode,
 		SetupMode:      !cfg.SetupCompleted,
@@ -412,7 +420,7 @@ func (a *Adapter) Status(ctx context.Context, cfg config.Config) Status {
 		ConfiguredSSID: cfg.Network.SSID,
 		ConnectedSSID:  connected,
 		IPAddresses:    ips,
-		PrimaryIP:      primaryIPv4(interfaceIPv4(wifiInterface()), ips),
+		PrimaryIP:      primary,
 		UptimeSeconds:  int64(time.Since(a.started).Seconds()),
 		GoOS:           runtime.GOOS,
 		GoArch:         runtime.GOARCH,
@@ -420,6 +428,7 @@ func (a *Adapter) Status(ctx context.Context, cfg config.Config) Status {
 		MemoryAllocMB:  mem.Alloc / 1024 / 1024,
 		TemperatureC:   readTemperatureC(),
 		WebName:        a.WebNameStatus(),
+		RouterName:     a.RouterName(hostname, primary),
 		AudioStatus:    a.audioManager.Status(),
 		StartedAt:      a.started,
 	}
