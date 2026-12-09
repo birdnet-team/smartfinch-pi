@@ -300,14 +300,17 @@ function showWebNameStatus(el, st, device) {
 // --- QR codes for the hotspot (F-55) ----------------------------------------------
 
 // renderQR shows two codes, for a printout or the projector: the Wi-Fi code
-// joins a phone to the hotspot, the address code then opens the app. The
-// address is the one that works right now: in the hotspot the device's
-// hotspot address, else its IP address. The .local name is only an option,
-// because many phones cannot resolve it (mDNS; see settings.qr.local_why). The
-// Wi-Fi code contains the hotspot password, so it is fetched (behind the
-// settings login) only on request.
+// joins a phone to the hotspot, the address code then opens the app. Step 1
+// says which network the phone must be in, after the station's current one:
+// its Wi-Fi (named; there is never a code for it, see F-55) with the hotspot
+// as the fallback, or its hotspot. The address is the one that works right
+// now: in the hotspot the device's hotspot address, else its IP address. The
+// .local name is only an option, because many phones cannot resolve it (mDNS;
+// see settings.qr.local_why). The Wi-Fi code contains the hotspot password, so
+// it is fetched (behind the settings login) only on request.
 function renderQR(host, state) {
   const hotspot = state.config.network.hotspot;
+  const network = stationNetwork(state);
 
   const wifiBody = h("div", { class: "qr-card-body" });
   const msg = h("div", { class: "form-msg", role: "status" });
@@ -351,7 +354,8 @@ function renderQR(host, state) {
 
   clear(host).appendChild(h("div", { class: "qr-grid" }, [
     h("figure", { class: "qr-card" }, [
-      h("figcaption", { class: "form-subhead", text: t("settings.qr.wifi_title") }),
+      h("figcaption", { class: "form-subhead", text: t(`settings.qr.${network.kind}_title`) }),
+      ...networkHints(network, hotspot, state.config.device),
       wifiBody,
       msg,
       h("div", { class: "form-actions" }, [showBtn, hideBtn]),
@@ -363,6 +367,29 @@ function renderQR(host, state) {
   ]));
 }
 
+// stationNetwork tells which network the station is in right now: its
+// hotspot, a Wi-Fi (named) or unknown (Ethernet, no connection, no status).
+function stationNetwork(state) {
+  const connected = (state.status && state.status.connectedSsid) || "";
+  if (!connected) return { kind: "net" };
+  if (connected === state.config.network.hotspot.ssid) return { kind: "hotspot" };
+  return { kind: "lan", wifi: connected };
+}
+
+// networkHints says which network a phone must join before the address code
+// opens anything, for the station's current network.
+function networkHints(network, hotspot, device) {
+  const hint = (key, vars) => h("p", { class: "field-hint", text: tf(key, vars) });
+  if (network.kind === "hotspot") return [hint("settings.qr.hotspot_hint", { ssid: hotspot.ssid })];
+  if (network.kind === "lan") {
+    return [
+      hint("settings.qr.lan_hint", { wifi: network.wifi }),
+      hint("settings.qr.lan_fallback", { ssid: hotspot.ssid, url: device.hotspotUrl }),
+    ];
+  }
+  return [hint("settings.qr.net_hint", { ssid: hotspot.ssid, url: device.hotspotUrl })];
+}
+
 // buildAddressQR is the body of the address card. In the hotspot it names the
 // hotspot address. In a Wi-Fi it names the IP address by default and offers
 // the name in the router's DNS (once the device confirmed it) and the .local
@@ -370,8 +397,7 @@ function renderQR(host, state) {
 // host.dataset.qrAddress. Without an IP address only the .local name is left.
 function buildAddressQR(host, state) {
   const device = state.config.device;
-  const connected = (state.status && state.status.connectedSsid) || "";
-  if (connected && connected === state.config.network.hotspot.ssid) {
+  if (stationNetwork(state).kind === "hotspot") {
     return addressCode(device.hotspotUrl, t("settings.qr.url_hint_hotspot"));
   }
   if (!device.ipUrl) {
