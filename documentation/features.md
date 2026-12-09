@@ -663,7 +663,7 @@ Install a Pi without a development machine. Every Pi runs at its site and is loo
 **Technical requirements**
 
 - **One-liner:** on a fresh Raspberry Pi OS, a single command via SSH installs everything (e.g. `curl -fsSL <release URL>/install.sh | sudo sh`): app binary matching the architecture (arm64/armv7), BirdNET sidecar with model and species name labels, host tuning (`tune-host.sh`), both systemd services. Needs internet during the installation. Running it again updates without touching config, DB or clips.
-- **SD image:** a ready-made Raspberry Pi OS with the same installation, to be flashed with the Raspberry Pi Imager. The first boot opens the hotspot with the wizard (F-01/F-02) without keyboard, screen and SSH; no internet is needed on site. Device-specific data (SSH host keys, `machine-id`, config, DB) is created only at the first boot, not in the image. SSH is off in the image and has no default password.
+- **SD image:** a ready-made Raspberry Pi OS with the same installation, to be flashed with the Raspberry Pi Imager. The first boot opens the hotspot with the wizard (F-01/F-02) without keyboard, screen and SSH; no internet is needed on site. Every release has a Raspberry Pi Imager repository file (`smartfinch-imager.json`, own OS list): loaded in Imager 2, it lists Smartfinch and offers OS customisation (hostname, user, SSH, Wi-Fi, locale), which Imager does not offer for an image chosen with "Use custom". Device-specific data (SSH host keys, `machine-id`, config, DB) is created only at the first boot, not in the image. SSH is off in the image and has no default password.
 - **Release:** per version, CI publishes binaries, installation script, sidecar files and image as release artifacts with checksums. The BirdNET model is not in Git; it is shipped with attribution according to `NOTICE` (CC BY-NC-SA).
 
 **Affected components:** `deploy/` (installation script, image build), `.github/workflows/` (release), `documentation/deployment.md`.
@@ -677,7 +677,7 @@ Install a Pi without a development machine. Every Pi runs at its site and is loo
 - With an internet connection, devices from the image offer an update through the UI (F-39).
 - Both paths verified on Pi Zero 2 W and Pi 4.
 
-**Extension options:** own entry in the Raspberry Pi Imager (own OS list), so that Smartfinch can be selected there directly; preset Wi-Fi via the Imager settings (the device name is already taken over, F-73).
+**Extension options:** own entry in Raspberry Pi's official Imager list, so that no custom repository has to be added.
 
 ### F-73 🔶 Setup via the hotspot with restart and reachability notice
 

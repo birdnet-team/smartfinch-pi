@@ -52,4 +52,4 @@ For a specific version, for example a pre-release, take the command from the not
 
 ### Stations from the SD image without SSH
 
-The SD image has SSH switched off. If SSH was not switched on in Raspberry Pi Imager, the install command cannot be run. The only way is to flash the card again with the new image, this time with SSH switched on. **This deletes all detections, recordings and settings**, and there is no export yet. Then set the station up again ([First start](first-start.md)).
+The SD image has SSH switched off. If SSH was not switched on in Raspberry Pi Imager, the install command cannot be run. The only way is to flash the card again with the new image, this time with SSH switched on ([Installation](installation.md#way-1-sd-image), step 4). **This deletes all detections, recordings and settings**, and there is no export yet. Then set the station up again ([First start](first-start.md)).

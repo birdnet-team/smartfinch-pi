@@ -8,7 +8,7 @@ There are two ways to install Smartfinch. Both end in the same setup wizard ([Fi
 
 | | SD image | Install command |
 |---|---|---|
-| You need | A computer with an SD card reader and Raspberry Pi Imager | A Pi with Raspberry Pi OS (Bookworm or newer), SSH access and internet |
+| You need | A computer with an SD card reader and Raspberry Pi Imager 2 | A Pi with Raspberry Pi OS (Bookworm or newer), SSH access and internet |
 | Terminal | Not needed | One command |
 | Internet on site | Not needed | Needed during the installation |
 | Pi models | Zero 2 W, 3, 4, 5 (64-bit only) | Zero 2 W, 3, 4, 5 (64-bit system; 32-bit only with Bookworm) |
@@ -17,17 +17,23 @@ There are two ways to install Smartfinch. Both end in the same setup wizard ([Fi
 
 **Recommendation:** use the SD image. If you or someone who helps you can use SSH, switch SSH on while flashing (step 4 below). Then the station can also receive updates that the settings cannot install.
 
-Both ways download from the project's release page: <https://github.com/birdnet-team/smartfinch-pi/releases>. Take the release marked "Latest". Versions with a hyphen, such as `v0.2.0-rc1`, are pre-releases for testing (see [status](README.md#project-status-and-limits)).
+Both ways install from the project's release page: <https://github.com/birdnet-team/smartfinch-pi/releases>. The Smartfinch list in Imager and the install command take the release marked "Latest" by themselves. Versions with a hyphen, such as `v0.2.0-rc1`, are pre-releases for testing (see [status](README.md#project-status-and-limits)).
 
 ## Way 1: SD image
 
-1. **Download the image.** On the release page, under "Assets", download `smartfinch-<version>-arm64.img.xz`. Optional: download `SHA256SUMS` as well and check the image with `sha256sum -c SHA256SUMS --ignore-missing`.
-2. **Install Raspberry Pi Imager** from <https://www.raspberrypi.com/software/> and start it.
+1. **Install Raspberry Pi Imager** (version 2 or newer) from <https://www.raspberrypi.com/software/> and start it.
+2. **Add the Smartfinch list.** Select "App Options" at the bottom left, then "Edit" next to "Content Repository". Choose "Use custom URL", enter
+
+   ```
+   https://github.com/birdnet-team/smartfinch-pi/releases/latest/download/smartfinch-imager.json
+   ```
+
+   and select "Apply & Restart". Imager now lists Smartfinch instead of Raspberry Pi OS. This address always leads to the newest release. For a pre-release, replace `latest/download` with `download/<version>`, for example `download/v0.2.0-rc1`. If Imager cannot load the list, the release has no list yet (releases up to `v0.1.1`); then flash as described under "Without the Smartfinch list" below.
 3. **Choose device, system and card.**
    - Device: your Pi model.
-   - Operating system: scroll to the end of the list, choose "Use custom" and select the downloaded `.img.xz` file. You do not need to unpack it.
+   - Operating system: "Smartfinch Pi" with its version. Imager downloads the image itself and checks it.
    - Storage: the SD card. Everything on the card is deleted.
-4. **Customise (optional).** Imager offers to customise the system (Imager 2: the steps after the storage choice; Imager 1.8 and 1.9: "Edit settings"). Everything here is optional; the station also works without it. If your Imager version offers no customisation for a custom image, skip this step.
+4. **Customise (optional).** After the storage choice, Imager offers to customise the system. Everything here is optional; the station also works without it.
 
    | Setting | Recommendation |
    |---|---|
@@ -40,6 +46,10 @@ Both ways download from the project's release page: <https://github.com/birdnet-
 5. **Write** the card, put it into the Pi, connect the microphone and plug in the power.
 
 The first start takes a few minutes: the Pi expands the file system and prepares the system. Then the hotspot `Smartfinch-xxxx` appears. Continue with [First start](first-start.md).
+
+To flash Raspberry Pi OS again later, set "Content Repository" in "App Options" back to the official list.
+
+**Without the Smartfinch list:** download `smartfinch-<version>-arm64.img.xz` from the release page (under "Assets") and choose "Use custom" at the end of the system list in step 3. Imager then skips the customisation in step 4: no SSH, no user and no Wi-Fi from Imager. Optional: download `SHA256SUMS` as well and check the image with `sha256sum -c SHA256SUMS --ignore-missing`.
 
 ## Way 2: install command
 

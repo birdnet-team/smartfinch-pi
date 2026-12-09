@@ -30,7 +30,9 @@ Environment variables of `install.sh`, `install-smartfinch.sh` and `install-bird
 
 ## SD image
 
-Flash `smartfinch-<version>-arm64.img.xz` from the release with Raspberry Pi Imager (Operating system → "Use custom"). The base is Raspberry Pi OS Lite 64 bit (Trixie, version pinned in `deploy/image/base-image.env`) for Pi Zero 2 W, 3, 4 and 5.
+Flash `smartfinch-<version>-arm64.img.xz` from the release with Raspberry Pi Imager 2. The base is Raspberry Pi OS Lite 64 bit (Trixie, version pinned in `deploy/image/base-image.env`) for Pi Zero 2 W, 3, 4 and 5.
+
+- **Imager repository file** `smartfinch-imager.json` (release asset, written by `deploy/release/imager-json.sh`): an `os_list` with one entry for the image of the release, `init_format: "cloudinit-rpi"` (as Raspberry Pi's own list declares for Raspberry Pi OS Lite Trixie), devices `pi5-64bit`, `pi4-64bit`, `pi3-64bit` (the Zero 2 W uses `pi3-64bit`), download and unpacked size and SHA-256. Loaded in Imager under App Options → Content Repository → "Use custom URL" (`https://github.com/birdnet-team/smartfinch-pi/releases/latest/download/smartfinch-imager.json`, or `releases/download/<tag>/…` for a pre-release) or with `rpi-imager --repo <url-or-file>`, Imager lists Smartfinch and offers OS customisation (hostname, user, SSH, Wi-Fi, locale), which it applies through cloud-init of the base image. With "Use custom", Imager 2 offers no customisation, because only a repository entry declares `init_format`. Local run: `sh deploy/release/imager-json.sh <tag> <image.img.xz> <out.json>` (`SMARTFINCH_REPO` as for `package.sh`).
 
 - **First boot** without keyboard, screen and SSH: Raspberry Pi OS expands the file system to the card and generates SSH host keys and machine-id. `smartfinch-firstboot.service` switches the Wi-Fi on as soon as NetworkManager is running and the Wi-Fi chip is present (`nmcli radio wifi on`, waits at most 60 s), runs the host tuning (swap, Wi-Fi power saving, watchdog) and then disables itself. The app creates the hotspot (F-02); wizard at `http://smartfinch-pi.local` or `http://10.42.0.1`; in the hotspot it usually opens by itself when connecting (captive portal). No internet is needed for this.
 - **In the image:** app, sidecar with venv, model and labels, both services enabled; Wi-Fi country `DE` (`cfg80211.ieee80211_regdom=DE` in `cmdline.txt`) and NetworkManager's Wi-Fi switch on (`WirelessEnabled=true` in `/var/lib/NetworkManager/NetworkManager.state`), as `raspi-config` does when choosing the country. A country chosen in Imager replaces it. Raspberry Pi OS additionally blocks all radio chips at every boot (`options rfkill default_state=0` from `raspberrypi-sys-mods`) until the block has been lifted once. The first-boot service does that; systemd remembers the state for all further boots.
@@ -58,7 +60,7 @@ git tag v0.1.0 && git push origin v0.1.0
 ```
 
 1. **package:** `go vet`, `go test`, fetch the model (`deploy/release/fetch-model.sh`), build the release files (`deploy/release/package.sh`).
-2. **image:** build the SD image under qemu (`deploy/image/build-image.sh`), compress with xz.
+2. **image:** build the SD image under qemu (`deploy/image/build-image.sh`), compress with xz, write the Imager repository file (`deploy/release/imager-json.sh`).
 3. **publish:** `SHA256SUMS` over all files, GitHub release with the install command in the notes. Tags with a hyphen (`v0.2.0-rc1`) become pre-releases so that `releases/latest` stays on the last stable version.
 
 If a release changes more than the app binary (units, scripts, Avahi/NetworkManager files, sidecar or model), add a line to its release notes saying that the install command is needed: the update through the UI does not install these parts, and `guide/updating.md` tells users to look for this line.
@@ -70,6 +72,7 @@ If a release changes more than the app binary (units, scripts, Avahi/NetworkMana
 | `smartfinch-deploy.tar.gz` | `install-smartfinch.sh`, `tune-host.sh`, `systemd/`, `avahi/`, `networkmanager/`, `birdnet/` (sidecar, unit, installer), `LICENSE`, `NOTICE`, `VERSION` |
 | `birdnet-model-v2.4.tar.gz` | `audio-model-fp16.tflite`, `meta-model.tflite`, `labels/de.txt`, `labels/en_us.txt`, `NOTICE` |
 | `smartfinch-<version>-arm64.img.xz` | SD image |
+| `smartfinch-imager.json` | Raspberry Pi Imager repository file for this image (see "SD image") |
 | `SHA256SUMS` | SHA-256 of all files above |
 
 The BirdNET model is not in Git. `fetch-model.sh` downloads `BirdNET_v2.4_tflite_fp16.zip` from the Zenodo record (DOI 10.5281/zenodo.15050749) and checks the files taken over against `deploy/release/birdnet-model.sha256`; a changed file aborts the release. The attribution (`NOTICE`) is in the model archive and on the device under `/opt/smartfinch/birdnet/model/NOTICE`. For development, the same script fetches the model: `sh deploy/release/fetch-model.sh data/BirdNET_v2.4_tflite_fp16`.

@@ -51,7 +51,7 @@ Many Wi-Fi networks of organizations, guest networks and public hotspots block c
 - **Best:** ask the IT contact for a network without client isolation for the station and the devices that should open it, for example a separate device Wi-Fi.
 - **Otherwise:** run the station only with its hotspot. Do not save the shared Wi-Fi on the station; then it stays in its hotspot. Everyone joins with the Wi-Fi QR code: Settings → Network → "QR codes for connecting", first the Wi-Fi code, then the address code.
 
-A saved Wi-Fi cannot be removed in the settings yet. If the shared Wi-Fi is already saved, flash the card again and skip the Wi-Fi step in the wizard ([Installation](installation.md)).
+A saved Wi-Fi cannot be removed in the settings yet. If the shared Wi-Fi is already saved, flash the card again, leave Wi-Fi empty in the Imager customisation and skip the Wi-Fi step in the wizard ([Installation](installation.md)).
 
 A Wi-Fi with a sign-in page in the browser gives the station no internet. That does not matter for daily use, only for updates.
 

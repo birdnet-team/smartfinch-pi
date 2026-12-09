@@ -73,6 +73,13 @@ jobs:
           xz -T0 -6 "$RUNNER_TEMP/smartfinch-$GITHUB_REF_NAME-arm64.img"
           mv "$RUNNER_TEMP/smartfinch-$GITHUB_REF_NAME-arm64.img.xz" image/
 
+      # Repository file for Raspberry Pi Imager: lists the image with OS
+      # customisation, which Imager does not offer for "Use custom".
+      - name: Imager repository file
+        env:
+          SMARTFINCH_REPO: ${{ github.repository }}
+        run: sh deploy/release/imager-json.sh "$GITHUB_REF_NAME" "image/smartfinch-$GITHUB_REF_NAME-arm64.img.xz" image/smartfinch-imager.json
+
       - uses: actions/upload-artifact@v4
         with:
           name: image
@@ -110,7 +117,7 @@ jobs:
           curl -fsSL https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/install.sh | sudo sh
           \`\`\`
 
-          **SD image:** flash \`smartfinch-$GITHUB_REF_NAME-arm64.img.xz\` with Raspberry Pi Imager (Pi Zero 2 W, 3, 4, 5). The first boot opens the Wi-Fi hotspot with the setup wizard.
+          **SD image:** in Raspberry Pi Imager (Pi Zero 2 W, 3, 4, 5), add \`https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/smartfinch-imager.json\` as a custom content repository (App Options → Content Repository) and choose "Smartfinch Pi $GITHUB_REF_NAME"; Imager then offers OS customisation. Without customisation, flash \`smartfinch-$GITHUB_REF_NAME-arm64.img.xz\` with "Use custom". The first boot opens the Wi-Fi hotspot with the setup wizard.
 
           Check downloads with \`sha256sum -c SHA256SUMS --ignore-missing\`.
 

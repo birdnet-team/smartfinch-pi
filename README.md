@@ -26,7 +26,7 @@ Setting up and looking after a station: **[documentation/guide](documentation/gu
 
 ## Quick start
 
-Flash the SD image from the [releases](https://github.com/birdnet-team/smartfinch-pi/releases) with Raspberry Pi Imager, or install on a fresh Raspberry Pi OS (Bookworm or newer) over SSH:
+Flash the SD image with Raspberry Pi Imager 2: add `https://github.com/birdnet-team/smartfinch-pi/releases/latest/download/smartfinch-imager.json` as a custom content repository (App Options → Content Repository), choose "Smartfinch Pi" and, if you like, set user, SSH and Wi-Fi in the customisation. Or install on a fresh Raspberry Pi OS (Bookworm or newer) over SSH:
 
 ```sh
 curl -fsSL https://github.com/birdnet-team/smartfinch-pi/releases/latest/download/install.sh | sudo sh
