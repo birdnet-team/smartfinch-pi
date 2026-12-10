@@ -242,12 +242,13 @@ func networkManagerWiFiProfiles(ctx context.Context) ([]SavedWiFiProfile, error)
 		groups = append(groups, fileProfiles)
 	}
 
+	// nmcli returns the profiles it could read along with an error for the
+	// others.
 	nmcliProfiles, nmcliErr := savedWiFiProfilesReal(ctx)
 	if nmcliErr != nil {
 		errors = append(errors, nmcliErr.Error())
-	} else {
-		groups = append(groups, nmcliProfiles)
 	}
+	groups = append(groups, nmcliProfiles)
 
 	profiles := mergeSavedWiFiProfiles(groups...)
 	if len(errors) > 0 {
@@ -798,6 +799,7 @@ func savedWiFiProfilesReal(ctx context.Context) ([]SavedWiFiProfile, error) {
 	}
 
 	var profiles []SavedWiFiProfile
+	var readErrors []string
 	for _, line := range strings.Split(string(out), "\n") {
 		parts := splitEscaped(strings.TrimSpace(line), ':', 2)
 		if len(parts) != 2 {
@@ -810,13 +812,33 @@ func savedWiFiProfilesReal(ctx context.Context) ([]SavedWiFiProfile, error) {
 		}
 		profile, err := savedWiFiProfileDetails(ctx, name)
 		if err != nil {
+			// Reported, not skipped silently: a profile that cannot be read
+			// is missing from the list and from the hotspot supervisor.
+			readErrors = append(readErrors, err.Error())
 			continue
 		}
 		profiles = append(profiles, profile)
 	}
 
 	sortSavedWiFiProfiles(profiles)
+	if len(readErrors) > 0 {
+		return profiles, fmt.Errorf("%s", strings.Join(readErrors, "; "))
+	}
 	return profiles, nil
+}
+
+// savedWiFiProfileFields are the properties savedWiFiProfileDetails reads.
+// "-f" takes only canonical setting names: an alias such as "wifi-sec" is
+// accepted by "connection modify" but rejected here ("invalid field"), which
+// failed every profile and hid all WLANs that have no file in
+// /etc/NetworkManager/system-connections, such as the netplan profile Raspberry
+// Pi Imager creates through cloud-init on Trixie.
+var savedWiFiProfileFields = []string{
+	"connection.autoconnect-priority",
+	"connection.filename",
+	"802-11-wireless.ssid",
+	"802-11-wireless.hidden",
+	"802-11-wireless-security.key-mgmt",
 }
 
 func savedWiFiProfileDetails(ctx context.Context, name string) (SavedWiFiProfile, error) {
@@ -827,7 +849,7 @@ func savedWiFiProfileDetails(ctx context.Context, name string) (SavedWiFiProfile
 		"--escape",
 		"yes",
 		"-f",
-		"connection.autoconnect-priority,connection.filename,802-11-wireless.ssid,802-11-wireless.hidden,wifi-sec.key-mgmt",
+		strings.Join(savedWiFiProfileFields, ","),
 		"connection",
 		"show",
 		name,
@@ -835,8 +857,12 @@ func savedWiFiProfileDetails(ctx context.Context, name string) (SavedWiFiProfile
 	if err != nil {
 		return SavedWiFiProfile{}, fmt.Errorf("read WLAN profile %s: %w: %s", name, err, strings.TrimSpace(string(out)))
 	}
+	return savedWiFiProfileFromFields(name, parseNMCLIFields(string(out))), nil
+}
 
-	values := parseNMCLIFields(string(out))
+// savedWiFiProfileFromFields builds a profile from the savedWiFiProfileFields
+// values of the connection called name.
+func savedWiFiProfileFromFields(name string, values map[string]string) SavedWiFiProfile {
 	ssid := values["802-11-wireless.ssid"]
 	if ssid == "" {
 		ssid = name
@@ -853,14 +879,15 @@ func savedWiFiProfileDetails(ctx context.Context, name string) (SavedWiFiProfile
 		priority = 10
 	}
 
+	keyMgmt := strings.TrimSpace(values["802-11-wireless-security.key-mgmt"])
 	return SavedWiFiProfile{
 		Name:               name,
 		File:               fileName,
 		SSID:               ssid,
 		Hidden:             values["802-11-wireless.hidden"] == "yes",
 		Priority:           priority,
-		PasswordConfigured: strings.TrimSpace(values["wifi-sec.key-mgmt"]) != "",
-	}, nil
+		PasswordConfigured: keyMgmt != "" && keyMgmt != "--",
+	}
 }
 
 func savedWiFiProfilesFromFiles(dir string) ([]SavedWiFiProfile, error) {

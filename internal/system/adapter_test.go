@@ -103,6 +103,50 @@ func TestHotspotProfileDetection(t *testing.T) {
 	}
 }
 
+// Regression: "-f wifi-sec.key-mgmt" made nmcli exit with "invalid field", so
+// every profile read through nmcli failed and the netplan profile that Raspberry
+// Pi Imager creates via cloud-init (in /run, not /etc) was missing from the
+// saved WLANs and from the hotspot supervisor: the Pi stayed in the hotspot.
+func TestSavedWiFiProfileFieldsUseCanonicalSettingNames(t *testing.T) {
+	canonical := map[string]bool{"connection": true, "802-11-wireless": true, "802-11-wireless-security": true}
+	for _, field := range savedWiFiProfileFields {
+		setting, _, ok := strings.Cut(field, ".")
+		if !ok || !canonical[setting] {
+			t.Errorf("field %q: nmcli -f accepts only canonical setting names", field)
+		}
+	}
+}
+
+func TestSavedWiFiProfileFromFieldsReadsNetplanProfile(t *testing.T) {
+	profile := savedWiFiProfileFromFields("netplan-wlan0-Garden-Net", parseNMCLIFields(
+		"connection.autoconnect-priority:0\n"+
+			"connection.filename:/run/NetworkManager/system-connections/netplan-wlan0-Garden-Net.nmconnection\n"+
+			"802-11-wireless.ssid:Garden-Net\n"+
+			"802-11-wireless.hidden:no\n"+
+			"802-11-wireless-security.key-mgmt:wpa-psk\n"))
+	if profile.SSID != "Garden-Net" || profile.File != "netplan-wlan0-Garden-Net.nmconnection" {
+		t.Fatalf("profile = %+v", profile)
+	}
+	if profile.Priority != 1 || profile.Hidden || !profile.PasswordConfigured {
+		t.Fatalf("profile = %+v, want priority 1, visible, with password", profile)
+	}
+	if isHotspotProfile(profile, "Smartfinch-08f9") {
+		t.Fatal("netplan WLAN profile was detected as hotspot")
+	}
+}
+
+func TestSavedWiFiProfileFromFieldsOpenNetwork(t *testing.T) {
+	for _, keyMgmt := range []string{"", "--"} {
+		profile := savedWiFiProfileFromFields("Cafe", map[string]string{
+			"802-11-wireless.ssid":              "Cafe",
+			"802-11-wireless-security.key-mgmt": keyMgmt,
+		})
+		if profile.PasswordConfigured {
+			t.Fatalf("key-mgmt %q: open network reported with password", keyMgmt)
+		}
+	}
+}
+
 // Regression: the Imager profile "preconfigured" was not found by a name equal
 // to the SSID, so a second profile with the new password was added and
 // NetworkManager kept connecting with the old one.

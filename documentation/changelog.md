@@ -11,6 +11,11 @@ Format of new entries (insert directly below this header):
 - Verification (tests, if applicable a hardware check or the note "not verified on hardware").
 ```
 
+## 2026-12-10 – Wi-Fi from Raspberry Pi Imager is listed and joined (F-03, F-02)
+- What: `internal/system/adapter.go` reads saved WLAN profiles through nmcli with the canonical field `802-11-wireless-security.key-mgmt` instead of the alias `wifi-sec.key-mgmt` (`savedWiFiProfileFields`, profile assembly in `savedWiFiProfileFromFields`). A profile nmcli cannot read is now reported as an error instead of being skipped silently, and the readable profiles are kept. Tests: `TestSavedWiFiProfileFieldsUseCanonicalSettingNames`, `TestSavedWiFiProfileFromFieldsReadsNetplanProfile`, `TestSavedWiFiProfileFromFieldsOpenNetwork`. Docs: `features.md` (F-03).
+- Why: `nmcli -f` rejects the alias ("invalid field"), so every profile read through nmcli failed and only files in `/etc/NetworkManager/system-connections` were listed. On the SD image (Trixie), the Wi-Fi entered in Raspberry Pi Imager becomes the netplan profile `netplan-wlan0-<SSID>` in `/run/NetworkManager/system-connections`. Seen on a Pi Zero 2 W: the first connection attempt at first boot failed ("no secrets"), NetworkManager stopped retrying it, the app started the hotspot, and because the profile was invisible, neither the settings nor the hotspot supervisor knew it: the Pi stayed in the hotspot. A Pi installed over SSH was already in its Wi-Fi and never needed the supervisor.
+- Verification: `gofmt -l .`, `go vet ./...`, `go test ./...`, `go build ./...` green. Failure diagnosed on hardware (Pi Zero 2 W, SD image with Imager customisation, nmcli output and NetworkManager journal); the fix is not verified on hardware yet.
+
 ## 2026-12-09 – Deploy works with a sudo password
 - What: `deploy/deploy-pi.ps1` (`Invoke-RemoteScript`) and the Makefile targets `install-pi` and `verify-pi` run their remote script with `ssh -t`. Docs: `deployment.md` ("Deploy from the development machine").
 - Why: without a terminal, `sudo` on the Pi cannot ask for a password and the deploy aborted with "a terminal is required to read the password" for deploy users without `NOPASSWD`.
