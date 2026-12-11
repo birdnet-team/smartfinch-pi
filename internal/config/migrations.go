@@ -96,7 +96,7 @@ var migrations = []migration{
 				r.AudioMaxClips = 0
 			}
 			if r.AudioRetentionDays == 0 {
-				r.AudioRetentionDays = DefaultAudioRetentionDays
+				r.AudioRetentionDays = 14 // a literal: the default changed in v13
 			}
 			if r.AudioMinFreePercent == 0 {
 				r.AudioMinFreePercent = DefaultAudioMinFreePercent
@@ -169,6 +169,17 @@ var migrations = []migration{
 			p := &c.Preset
 			if containsString(p.VisiblePages, "statistics") && !containsString(p.VisiblePages, "species") {
 				p.VisiblePages = append(p.VisiblePages, "species")
+			}
+		},
+	},
+	{
+		// v12 → v13: recordings have no age cap by default; the free-space
+		// reserve bounds them. Devices still on the old default of 14 days
+		// drop the cap; any other age the operator chose stays.
+		toVersion: 13,
+		apply: func(c *Config) {
+			if c.Runtime.AudioRetentionDays == 14 {
+				c.Runtime.AudioRetentionDays = DefaultAudioRetentionDays
 			}
 		},
 	},

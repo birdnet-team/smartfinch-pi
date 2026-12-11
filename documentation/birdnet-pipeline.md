@@ -64,7 +64,7 @@ For scale: with 15 s recording, 5 s pause and overlap 0, a continuous noise yiel
 **Audio segments:** if retention is active (`retain_audio`), the worker extracts exactly that 3 s slice from the buffer for every window with a detection and writes it as its own clip to `SMARTFINCH_AUDIO_DIR` (`/var/lib/smartfinch/clips`). Several species in the same window share the clip. The capture buffer is always discarded – only the audio that actually matched the inference is stored (~288 KB per 3 s clip, mono 16 bit). Deliberately no audio compression (no runtime dependency; caps limit the storage).
 
 **Retention janitor:** runs at startup, every 5 min and after every new clip. New recordings are always accepted; the janitor makes room through **eviction**:
-1. Everything above the age cap (`audio_retention_days`, 0 = off).
+1. Everything above the optional age cap (`audio_retention_days`, default 0 = off).
 2. Then by `audio_cleanup_strategy` (`oldest` or `lowest_confidence`), until the optional count cap (`audio_max_clips`, default 0 = off) is met and the **storage reserve** is free again: `audio_min_free_percent` of the card (default 10 %), at least 1 GB, at most half the card. When it falls below, it deletes until reserve + 64 MB.
 3. Orphaned files go first, the newest recording of each species last – and never for the reserve alone.
 

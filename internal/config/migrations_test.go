@@ -203,9 +203,10 @@ func TestMigrateVersion5To6SwitchesToFreeSpaceReserve(t *testing.T) {
 		maxClips, days     int
 		wantClips, wantDay int
 	}{
-		{"old default", 500, 14, 0, 14},
+		// Load runs every later step too: v12 → v13 lifts the old 14 days.
+		{"old default", 500, 14, 0, 0},
 		{"operator's count", 2000, 30, 2000, 30},
-		{"zero age acted as default", 500, 0, 0, DefaultAudioRetentionDays},
+		{"zero age acted as default", 500, 0, 0, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := writeConfigFile(t, t.TempDir(), fmt.Sprintf(`{
@@ -397,5 +398,32 @@ func TestMigrateVersion11To12AddsSpeciesPage(t *testing.T) {
 				t.Fatalf("pages %s: species added without statistics: %v", pages, cfg.Preset.VisiblePages)
 			}
 		}
+	}
+}
+
+// v12 → v13: the age cap is off by default. Devices still on the old default
+// of 14 days drop it; an age the operator chose and an explicit 0 stay.
+func TestMigrateVersion12To13DropsDefaultAgeCap(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		days, wantDay int
+	}{
+		{"old default", 14, DefaultAudioRetentionDays},
+		{"operator's age", 30, 30},
+		{"already off", 0, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := writeConfigFile(t, t.TempDir(), fmt.Sprintf(`{
+				"version": 12,
+				"runtime": {"record_seconds": 15, "audio_retention_days": %d, "audio_max_clips": 800}
+			}`, tc.days))
+			cfg, err := NewStore(path).Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r := cfg.Runtime; r.AudioRetentionDays != tc.wantDay || r.AudioMaxClips != 800 {
+				t.Fatalf("migrated runtime: days %d, clips %d", r.AudioRetentionDays, r.AudioMaxClips)
+			}
+		})
 	}
 }

@@ -15,7 +15,7 @@ This page explains in plain language what a Smartfinch station records, what it 
 
 A microphone outdoors records the surroundings in short pieces (by default 15 seconds, then a 5-second pause). The station analyzes each piece in its working memory and deletes it right afterwards; these pieces are never written to the SD card.
 
-Only when BirdNET recognizes a bird, it keeps a **3-second recording** of the moment, so that everyone can listen to the call and look at its picture (spectrogram). Recordings are deleted automatically after 14 days by default, earlier when space runs low.
+Only when BirdNET recognizes a bird, it keeps a **3-second recording** of the moment, so that everyone can listen to the call and look at its picture (spectrogram). By default, recordings are kept until space runs low; then the oldest are deleted automatically. The operator can set a number of days after which they are deleted.
 
 **Human voices:** BirdNET also recognizes human voices. They are never stored as a detection. If BirdNET hears a voice in a 3-second piece, no recording of this piece is kept, even if a bird was singing at the same time. **Limit:** quiet or distant voices are not always recognized. A word can therefore occasionally be audible in a stored bird recording. That is why the station must be placed where people do not usually talk (not next to a bench, entrance or window). A single recording can be deleted at any time.
 
@@ -48,7 +48,7 @@ Nowhere by itself. The station sends nothing to the internet on its own. Excepti
 ## Deleting data
 
 - Single detections or only their recordings: trash button on the detection.
-- Recordings: automatically after 14 days by default (Settings → Device → "Storing recordings").
+- Recordings: automatically when space runs low, or after a set number of days (Settings → Device → "Storing recordings").
 - Everything at once, for example before the station is handed on: flash the SD card again ([Wiping a station completely](troubleshooting.md#wiping-a-station-completely)). There is no button that deletes all data at once.
 
 ## Security limits

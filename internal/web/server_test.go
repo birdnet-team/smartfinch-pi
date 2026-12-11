@@ -1139,13 +1139,14 @@ func TestRuntimeSettingsFreeSpaceReserve(t *testing.T) {
 		return out
 	}
 
+	postJSON(t, ts.URL+"/api/settings/runtime", with("audioRetentionDays", 30), http.StatusOK)
 	postJSON(t, ts.URL+"/api/settings/runtime", with("audioMinFreePercent", 3), http.StatusBadRequest)
 	postJSON(t, ts.URL+"/api/settings/runtime", with("audioMinFreePercent", 20), http.StatusOK)
 	postJSON(t, ts.URL+"/api/settings/runtime", with("audioMaxClips", 800), http.StatusOK)
 	postJSON(t, ts.URL+"/api/settings/runtime", base, http.StatusOK)
 
 	rt := getState(t, ts.URL).Config.Runtime
-	if rt.AudioMinFreePercent != 20 || rt.AudioMaxClips != 800 || rt.AudioRetentionDays != config.DefaultAudioRetentionDays {
+	if rt.AudioMinFreePercent != 20 || rt.AudioMaxClips != 800 || rt.AudioRetentionDays != 30 {
 		t.Fatalf("runtime after partial saves: %+v", rt)
 	}
 }

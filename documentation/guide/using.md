@@ -106,7 +106,7 @@ The overview has a weather entry: one entry per day (condition and temperature, 
 
 ## Recordings and storage
 
-Settings → Device → "Storing recordings": by default every recording is kept for 14 days. When space on the SD card runs low, the oldest recordings (or the least confident ones, if chosen) are deleted first; the detection itself stays in the list. Recordings in which BirdNET detected a human voice are never kept.
+Settings → Device → "Storing recordings": by default recordings are kept without a time limit, so a larger SD card keeps more of them. To delete them after a number of days, enter it under "Keep for (days)". When space on the SD card runs low, the oldest recordings (or the least confident ones, if chosen) are deleted first; the detection itself stays in the list. Recordings in which BirdNET detected a human voice are never kept.
 
 Delete a single detection or only its recording with the trash button on the detection (with password protection only if signed in, or if the protection level allows it).
 

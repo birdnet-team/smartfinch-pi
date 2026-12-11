@@ -161,7 +161,7 @@ Duty-cycle capture → FIFO queue (depth 1) → runner (HTTP sidecar/CLI/TFLite)
 
 ### F-05 ✅ Audio retention with janitor
 
-3 s clips exactly matching the inference window; optional caps by age (`audio_retention_days`) and count (`audio_max_clips`, 0 = off) plus a reserve of free storage (F-38); eviction strategy `oldest`/`lowest_confidence`; grace period until the DB flush; orphaned files are removed.
+3 s clips exactly matching the inference window; optional caps by age (`audio_retention_days`) and count (`audio_max_clips`), both 0 = off by default, plus a reserve of free storage (F-38) that bounds the recordings on its own; eviction strategy `oldest`/`lowest_confidence`; grace period until the DB flush; orphaned files are removed.
 
 - **Rare species:** with the count limit, the newest recording of each species is deleted last, so that a frequent class does not displace the only recording of a rare species (`AudioClips` returns the species per clip for this).
 - **Deleted recordings:** clips deleted by the janitor set `audio_evicted = 1`; the card then says "Recording deleted automatically – the storage limit was reached" instead of "No recording saved". Filtered and merged detections (F-56, F-44) create no clip.

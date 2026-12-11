@@ -21,7 +21,7 @@ const (
 	// schema changes in a way that needs a transform (rename, split, new
 	// required field). Purely additive fields with defaults do not require a
 	// bump, but bumping keeps the history explicit.
-	CurrentVersion = 12
+	CurrentVersion = 13
 	hashIterations = 60000
 	// Bounds for the iteration count read back from a stored hash. The upper
 	// bound keeps a tampered config from stalling every login.
@@ -40,7 +40,10 @@ const (
 	DefaultPauseSeconds        = 5
 	DefaultConfidenceThreshold = 0.7
 	DefaultOverlapSeconds      = 0.0
-	DefaultAudioRetentionDays  = 14
+	// DefaultAudioRetentionDays: no age cap. The free-space reserve on the
+	// SD card bounds the recordings; a fixed 14 days deleted recordings on
+	// large cards that had room for months.
+	DefaultAudioRetentionDays = 0
 	// DefaultAudioMaxClips: no fixed clip count. The free-space reserve on
 	// the SD card bounds the recordings instead; a fixed 500 (~144 MB)
 	// evicted rare species within hours on a busy night.

@@ -77,7 +77,7 @@ Before a station is handed on or disposed of, flash the SD card again with Raspb
 ## A detection has no recording
 
 - BirdNET heard a human voice in the same 3 seconds: such recordings are never kept.
-- The recording was older than the storage period (14 days by default) or was deleted to free space.
+- The recording was deleted to free space, or it was older than the storage period, if one is set.
 - Someone chose "Delete recording only".
 
 ## FAQ
@@ -92,6 +92,6 @@ Before a station is handed on or disposed of, flash the SD card again with Raspb
 
 **Can several stations run in one place?** Yes. Give each one its own name.
 
-**How long are recordings kept?** 14 days by default, less when the SD card runs full. Settings → Device → "Storing recordings".
+**How long are recordings kept?** By default until the SD card runs full; then the oldest are deleted first. A fixed number of days can be set under Settings → Device → "Storing recordings".
 
 **May I use Smartfinch commercially?** No. The BirdNET model is licensed for non-commercial use only.
