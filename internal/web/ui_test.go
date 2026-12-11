@@ -407,6 +407,8 @@ func TestAppI18nKeysExist(t *testing.T) {
 		"settings.species.error.allowlist_empty", "settings.species.error.too_many", "settings.species.error.unknown_species",
 		"settings.species.error.never_stored", "settings.species.error.invalid_species",
 		"settings.species.error.labels_unavailable", "settings.species.error.too_large",
+		"settings.report.medium", "settings.report.medium_sd", "settings.report.medium_mmc",
+		"settings.report.medium_usb", "settings.report.medium_nvme",
 	} {
 		if _, ok := bundle[key]; !ok {
 			missing = append(missing, "(dynamic): "+key)

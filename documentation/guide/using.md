@@ -128,4 +128,4 @@ Settings → Device → "Restart & shut down". **Always shut down before unplugg
 
 ## Feedback
 
-Settings → Feedback: "Open an issue on GitHub ↗" for problems and ideas (needs internet on your device and a GitHub account; issues are public). "Copy report" or "Save as file" produces a technical report of the station to paste into the issue. It contains no device names, addresses, Wi-Fi names or exact location.
+Settings → Feedback: "Open an issue on GitHub ↗" for problems and ideas (needs internet on your device and a GitHub account; issues are public). "Copy report" or "Save as file" produces a technical report of the station to paste into the issue. It contains no device names, serial numbers, addresses, Wi-Fi names or exact location.

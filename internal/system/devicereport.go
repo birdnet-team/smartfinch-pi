@@ -17,7 +17,8 @@ import (
 // DeviceReport is the technical part of the tester report (F-83, F-84):
 // what a developer needs to place a tester's feedback. On purpose without
 // device name, addresses, Wi-Fi names (SSID/BSSID), coordinates and serial
-// number: testers send the report on through mail or chat.
+// numbers (of the Pi and of the SD card): testers send the report on through
+// mail or chat.
 type DeviceReport struct {
 	Model               string    `json:"model,omitempty"`
 	OS                  string    `json:"os,omitempty"`
@@ -43,6 +44,8 @@ type DeviceReport struct {
 	// Services are the app and the BirdNET sidecar as systemd sees them.
 	Services []ServiceReport `json:"services,omitempty"`
 	Network  NetworkReport   `json:"network"`
+	// Medium is the SD card or drive the system runs from (mediumreport.go).
+	Medium *MediumReport `json:"medium,omitempty"`
 }
 
 // ServiceReport is one systemd unit of the report. Restarts reveal crashes
@@ -126,6 +129,7 @@ func (a *Adapter) DeviceReport(ctx context.Context) DeviceReport {
 	}
 	r.Services = serviceReports(ctx)
 	r.Network = networkReport(ctx, wifiInterface())
+	r.Medium = mediumReport("/proc", "/sys")
 	return r
 }
 

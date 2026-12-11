@@ -379,7 +379,9 @@ function storageLines(w, report) {
   const a = report.analysis;
   const s = report.storage || {};
   const d = report.detections;
+  const m = (report.device || {}).medium;
   w.section("storage");
+  w.line("medium", m ? mediumText(m) : "");
   if (a) {
     const reserve = a.reserveBytes ? " · " + tf("settings.report.reserve_value", { reserve: fmtBytes(a.reserveBytes) }) : "";
     w.line("storage", a.totalBytes
@@ -389,6 +391,26 @@ function storageLines(w, report) {
   }
   if (d) w.line("database", fmtBytes(d.databaseBytes));
   w.line("spectrograms", tf("settings.report.files_value", { n: num(s.spectrogramFiles), size: fmtBytes(s.spectrogramBytes) }));
+}
+
+// mediumText describes the SD card or drive the station runs from: kind and
+// product name, the IDs an SD card reports, size, month of manufacture and
+// speed classes as printed on cards (C10 U3 V30 A2). The server never sends
+// serial numbers.
+function mediumText(m) {
+  const speed = [["C", m.speedClass], ["U", m.uhsSpeedGrade], ["V", m.videoSpeedClass], ["A", m.appPerfClass]]
+    .filter(([, v]) => v)
+    .map(([prefix, v]) => prefix + v)
+    .join(" ");
+  return [
+    [m.kind ? L("medium_" + m.kind) : "", m.vendor, m.name].filter(Boolean).join(" "),
+    m.manufacturerId || m.oemId
+      ? tf("settings.report.medium_ids", { manufacturer: m.manufacturerId || "—", oem: m.oemId || "—" })
+      : "",
+    m.sizeBytes ? fmtBytes(m.sizeBytes) : "",
+    m.date ? tf("settings.report.medium_date", { date: m.date }) : "",
+    speed,
+  ].filter(Boolean).join(" · ");
 }
 
 // browserLines describe the tester's own browser (read here, never sent to

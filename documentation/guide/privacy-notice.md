@@ -37,7 +37,7 @@ Nowhere by itself. The station sends nothing to the internet on its own. Excepti
 
 - **Update:** "Check for updates" and "Install" ask GitHub for a new version and download it. GitHub sees the internet address of the station's internet connection, as with every download; no detections or device data are sent.
 - **Links:** "More about this species" opens Wikipedia, "Open an issue on GitHub" opens GitHub. These open in the browser of the device that taps the link, not on the station; the rules of these websites apply there.
-- **Feedback report:** goes nowhere unless someone copies it and posts it. It contains no device names, addresses, Wi-Fi names or exact location. Issues on GitHub are public.
+- **Feedback report:** goes nowhere unless someone copies it and posts it. It contains technical details such as the Pi model and the type of SD card, but no device names, serial numbers, addresses, Wi-Fi names or exact location. Issues on GitHub are public.
 
 ## Who can see what
 
